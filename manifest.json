@@ -1,0 +1,14 @@
+{
+  "name": "Cineclub",
+  "short_name": "Cineclub",
+  "description": "Puntuad películas y series en grupo y descubrid vuestro ranking.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#140709",
+  "theme_color": "#6e0a1c",
+  "icons": [
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
