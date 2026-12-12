@@ -50,7 +50,7 @@ a{color:var(--red)}
 .install b{color:var(--red)}
 .row{display:flex;gap:8px;flex-wrap:wrap}.row>input{flex:1 1 160px;width:auto}
 .tabs{display:flex;gap:4px;margin:16px 0 10px;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:4px}
-.tabs button{flex:1;font-weight:700;color:var(--mut);font-size:14px;padding:0 4px}
+.tabs button{flex:1;font-weight:700;color:var(--mut);font-size:13px;padding:0 2px;line-height:1.15}
 .tabs button[aria-selected=true]{background:var(--red);color:#fff}
 .who,.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:none}
 .who::-webkit-scrollbar,.chips::-webkit-scrollbar{display:none}
@@ -318,7 +318,7 @@ function renderGroup(){
   if(!members[selU])selU=me;
   const cnt={};Object.values(votes).forEach(v=>cnt[v.u]=(cnt[v.u]||0)+1);
   const who=`<div class="who">${Object.values(members).sort((a,b)=>a.at-b.at).map(m=>`<button class="chip" data-u="${esc(m.id)}" aria-pressed="${tab==='personas'&&selU===m.id}"><span class="av" style="background:${avc(m.id)}">${ini(m.name)}</span>${esc(m.name)}${m.id===me?' (tú)':''} · ${cnt[m.id]||0}</button>`).join('')}</div>`;
-  const tabs=`<div class="tabs" role="tablist"><button role="tab" data-tab="ranking" aria-selected="${tab==='ranking'}">Ranking</button><button role="tab" data-tab="personas" aria-selected="${tab==='personas'}">Por persona</button><button role="tab" data-tab="lista" aria-selected="${tab==='lista'}">Lista${pendAll.length?` · ${pendAll.length}`:''}</button></div>`;
+  const tabs=`<div class="tabs" role="tablist"><button role="tab" data-tab="ranking" aria-selected="${tab==='ranking'}">Ranking</button><button role="tab" data-tab="personas" aria-selected="${tab==='personas'}">Por persona</button><button role="tab" data-tab="lista" aria-selected="${tab==='lista'}">Lista${pendAll.length?` · ${pendAll.length}`:''}</button><button role="tab" data-tab="pend" aria-selected="${tab==='pend'}">Pendientes${myWant.size?` · ${myWant.size}`:''}</button></div>`;
   const fb=all.length?filterBar(all):'';
   const noMatch=`<div class="empty">Nada con estos filtros. <button class="ghost" data-clear>Quitar filtros</button></div>`;
   let body='';
@@ -342,6 +342,8 @@ function renderGroup(){
     }
   }else if(tab==='personas'){
     body=personView(st);
+  }else if(tab==='pend'){
+    body=pendView(st,mine,myWant);
   }else{
     const pend=shown.filter(x=>!mine.has(x.m.id)).sort((a,b)=>(myWant.has(b.m.id)-myWant.has(a.m.id))||b.m.at-a.m.at);
     const done=shown.filter(x=>mine.has(x.m.id)).sort((a,b)=>b.m.at-a.m.at);
@@ -351,6 +353,17 @@ function renderGroup(){
   }
   $('#app').innerHTML=who+tabs+fb+body+`<button class="fab" id="add">＋ Añadir</button>`;
   if(sheetKind==='movie')renderMovie();
+}
+function pendView(st,mine,myWant){
+  const ws=Object.values(wants).filter(w=>st[w.t]&&pass(st[w.t]));
+  const mineL=ws.filter(w=>w.u===me&&!mine.has(w.t)).sort((a,b)=>b.at-a.at).map(w=>st[w.t]);
+  const by={};ws.forEach(w=>{const v=votes[`${w.t}_${w.u}`];if(!v)(by[w.t]=by[w.t]||[]).push(w.u)});
+  const grp=Object.entries(by).map(([t,us])=>({x:st[t],us})).sort((a,b)=>b.us.length-a.us.length||b.x.m.at-a.x.m.at);
+  const item=(x,us)=>{const meta=[kindTxt(x.m),x.m.year,(x.m.prov||[])[0]].filter(Boolean).map(esc).join(' · ');
+    return `<button class="it" data-m="${esc(x.m.id)}">${mini(x.m)}<span class="tx"><b>${esc(x.m.title)}</b><span class="mut">${meta}${us?`<br>Quieren verla: ${us.map(u=>esc(nameOf(u))).join(', ')}`:''}${x.vs.length?`<br>Media del grupo ${fmt(x.avg)}`:''}</span></span>${us?`<span class="big">${us.length}</span>`:''}</button>`};
+  if(!ws.length)return `<div class="empty"><h3 style="font-size:26px;color:var(--ink)">Nada pendiente</h3><p>Abre cualquier título y toca «Quiero verla» para guardarlo aquí.</p></div>`;
+  return `${mineL.length?`<div class="shead"><h3>Tus pendientes</h3><span class="mut">${mineL.length}</span></div><div class="list">${mineL.map(x=>item(x)).join('')}</div>`:`<p class="mut">No tienes nada pendiente. Toca «Quiero verla» en cualquier título.</p>`}
+  ${grp.length?`<div class="shead"><h3>Lo que quiere ver el grupo</h3></div><div class="list">${grp.map(o=>item(o.x,o.us)).join('')}</div>`:''}`;
 }
 function recsView(st,mine){
   const w={};Object.keys(members).forEach(u=>{const a=affinity(u);w[u]=a===null?.5:Math.max(.05,a)});
@@ -524,9 +537,9 @@ function route(){
 addEventListener('hashchange',route);
 
 loadGenres();
-let groupsUnsub=null;
+let groupsUnsub=null,authErr=false;
 onAuthStateChanged(auth,u=>{
-  if(!u){signInAnonymously(auth).catch(e=>{console.error(e);heroHeader('No se pudo iniciar sesión. Revisa la conexión y vuelve a abrir la app.')});return}
+  if(!u){signInAnonymously(auth).catch(e=>{console.error(e);authErr=true;heroHeader('No se pudo iniciar sesión ('+(e&&e.code||'error')+'). Revisa la conexión y vuelve a abrir la app.')});return}
   me=u.uid;
   if(groupsUnsub)groupsUnsub();
   groupsUnsub=onSnapshot(C('users',me,'groups'),s=>{
@@ -534,7 +547,7 @@ onAuthStateChanged(auth,u=>{
     if(!ready){ready=true;route()}else if(!cur)renderHome();
   },e=>{console.error(e);if(!ready){ready=true;route()}});
 });
-setTimeout(()=>{if(!ready)heroHeader('Está tardando en conectar… revisa la conexión.')},10000);
+setTimeout(()=>{if(!ready&&!authErr)heroHeader('Está tardando en conectar… revisa la conexión.')},10000);
 </script>
 </body>
 </html>
