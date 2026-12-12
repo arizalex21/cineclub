@@ -57,6 +57,7 @@ a{color:var(--red)}
 .chip{flex:none;display:flex;align-items:center;gap:8px;background:var(--card);border:1.5px solid var(--line);border-radius:99px;padding:0 14px 0 4px;min-height:40px;font-size:14px}
 .chip[aria-pressed=true]{border-color:var(--red);background:var(--soft)}
 .fc{flex:none;min-height:38px;border-radius:99px;padding:0 14px;border:1.5px solid var(--line);background:var(--card);font-size:14px;font-weight:500}
+.lpick{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
 .secsw{display:flex;gap:6px;margin:14px 0 10px}
 .secsw button{flex:1;min-height:48px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);font-family:Anton,Impact,sans-serif;font-size:20px;letter-spacing:.01em;color:var(--mut)}
 .secsw button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -155,9 +156,9 @@ footer{max-width:720px;margin:40px auto 0;padding:0 16px;font-size:12px;color:va
 </style>
 </head>
 <body>
-<header id="top" class="curtain"><div class="hero"><h1>CINECLUB</h1><p>Cargando la sala…</p></div></header>
+<header id="top" class="curtain"><div class="hero"><h1>CINECLUB</h1><p>…</p></div></header>
 <main class="wrap" id="app"></main>
-<footer>Datos e imágenes de <a href="https://www.themoviedb.org" target="_blank" rel="noopener">TMDB</a>. Este producto usa la API de TMDB pero no está avalado ni certificado por TMDB. Disponibilidad en plataformas facilitada por JustWatch.</footer>
+<footer id="foot"></footer>
 <div class="sheet" id="sheet"><div class="panel" id="panel"></div></div>
 <div class="toast" id="toast"></div>
 
@@ -179,6 +180,86 @@ const IMG='https://image.tmdb.org/t/p/';
 const auth=getAuth(fb),fs=getFirestore(fb);
 const D=(...p)=>doc(fs,...p),C=(...p)=>collection(fs,...p);
 
+/* ---------- idiomas ---------- */
+const LANGS=[['es','Español'],['en','English'],['eu','Euskara']];
+let LANG='es';
+try{const s=localStorage.getItem('cine_lang');LANG=['es','en','eu'].includes(s)?s:(/^eu/i.test(navigator.language)?'eu':/^en/i.test(navigator.language)?'en':'es')}catch(e){}
+const L={
+es:{heroSub:'Películas, series y libros en grupo: puntuad lo que veáis y leáis, y descubrid vuestro ranking.',
+ installB:'Instálala primero:',installIOS:'toca <b>Compartir</b> (el cuadrado con la flecha) y luego <b>Añadir a pantalla de inicio</b>.',installOther:'abre el menú del navegador y elige <b>Instalar app</b> o <b>Añadir a pantalla de inicio</b>.',installAfter:' Después ábrela desde el icono y entra a tu grupo desde ahí: en iPhone, la app instalada y Safari no comparten tu sesión.',
+ yourGroups:'Tus grupos',whatName:'¿Cómo te llamas?',namePh:'Tu nombre o apodo',createGroup:'Crear un grupo',groupPh:'Ej: Los del sofá',create:'Crear',joinCode:'Unirme con código',codePh:'Código de 6 letras',enter:'Entrar',yourProfile:'Tu perfil',edit:'Editar ›',language:'Idioma',
+ nameFirst:'Pon tu nombre primero',errCreate:'No se pudo crear el grupo',searching:'Buscando…',noCode:'No hay ningún grupo con ese código.',errJoin:'No se pudo entrar. Prueba otra vez.',
+ loading:'Cargando…',loadingGroup:'Cargando el grupo…',slow:'Está tardando más de lo normal. Revisa la conexión.',notMemberLong:'No perteneces a este grupo. Pide el código y únete desde el inicio.',goHome:'Ir al inicio',connErr:'Problema de conexión',noGroup:'Este grupo ya no existe.',notMember:'No perteneces a este grupo.',
+ all:'Todo',films:'Pelis',series:'Series',allPlat:'Todas las plataformas',allGen:'Todos los géneros',secCine:'Cine y series',secBooks:'Libros',you:' (tú)',
+ tRanking:'Ranking',tPerson:'Por persona',tVote:'Votar',tPend:'Pendientes',noFilter:'Nada con estos filtros.',clearF:'Quitar filtros',
+ noRankH:'Aún no hay ranking',noRankP:'Añadid un título y puntuadlo. En cuanto alguien vote, aparece aquí.',votes:n=>n===1?'1 voto':n+' votos',rankOf:g=>'Ranking de '+g.toLowerCase(),top10:'Top 10 general',only10:'Ver solo el top 10',fullRank:n=>`Ver el ranking completo (${n})`,see:n=>`Ver ${n} ›`,
+ noTitlesH:'Aún no hay títulos',noTitlesP:'Pulsa «Añadir» y busca un título.',toRate:'Te faltan por puntuar',rated:'Ya puntuadas por ti',add:'＋ Añadir',
+ groupAvg:n=>'Media del grupo '+n,nothingPendH:'Nada pendiente',nothingPendP:w=>`Abre cualquier título y toca «${w}» para guardarlo aquí.`,yourPend:'Tus pendientes',noPendYou:w=>`No tienes nada pendiente. Toca «${w}» en cualquier título.`,
+ recsH:'Te recomendamos',recsP:'según quien tiene gustos como los tuyos',affinity:'Afinidad contigo',noCommon:'faltan títulos en común',editProfile:'Editar perfil',ratedN:'Puntuadas',theirAvg:'Su media',favGenre:'Género favorito',youNone:'Aún no has puntuado nada.',theyNone:'Todavía no ha puntuado nada.',yourTop:'Tu top',topOf:n=>'Top de '+n,groupAvgL:n=>'media del grupo '+n,
+ statsH:'Datos del grupo',range:(a,b)=>`notas de ${a} a ${b}`,generous:'Nota más generosa',harsh:'Crítico más duro',avgN:n=>'media '+n,noVotes:'sin votos',yourScore:n=>'tu nota '+n,inList:'En tu lista',rate:'Puntuar ›',kBook:'Libro',kSeries:'Serie',kFilm:'Peli',
+ wc:{want:'Quiero verla',wantN:n=>n+(n>1?' quieren verla':' quiere verla'),wantWho:'Quieren verla',seen:'¿La has visto? Ponle nota',none:'Nadie la ha puntuado todavía.',by:'añadida por',grp:'Lo que quiere ver el grupo',most:'La más esperada',pol:'La más polémica',add:'Añadir peli o serie'},
+ wb:{want:'Quiero leerlo',wantN:n=>n+(n>1?' quieren leerlo':' quiere leerlo'),wantWho:'Quieren leerlo',seen:'¿Lo has leído? Ponle nota',none:'Nadie lo ha puntuado todavía.',by:'añadido por',grp:'Lo que quiere leer el grupo',most:'El más esperado',pol:'El más polémico',add:'Añadir libro'},
+ phBook:'Título o autor…',phTitle:'Busca un título…',typeToSearch:'Escribe para buscar',trending:'Tendencias de la semana',manualQ:'¿No aparece? Añadir a mano',close:'Cerrar',results:'Resultados',already:' · ya está en el grupo',noResBook:'Sin resultados. Prueba con otro título o autor, o añádelo a mano.',noResFilm:'Sin resultados. Prueba con otro título o añádela a mano.',errSearchBook:'No se pudo buscar ahora mismo. Prueba en un rato o añádelo a mano.',errSearch:'No se pudo buscar. Revisa la conexión o añádela a mano.',alreadyT:'Ya estaba en el grupo',errAdd:'No se pudo añadir',
+ manualH:'Añadir a mano',title:'Título',authorOpt:'Autor (opcional)',year:'Año',addBtn:'Añadir',cancel:'Cancelar',
+ gbooks:'Ver en Google Books ↗',genres:'Géneros',manualNoProv:'Añadida a mano: sin datos de plataformas.',findingProv:'Buscando dónde verla…',noProv:'No está incluida en ninguna plataforma de suscripción en España ahora mismo.',rentBuy:'Alquiler o compra:',allOpts:'Ver todas las opciones ↗',avgOf:n=>'media de '+n,moreInfo:'Más información',whereES:'Dónde verla en España',yourNote:'Tu nota',commentPh:'Comentario (opcional)',save:'Guardar',unvote:'Quitar mi nota',onList:'✓ En tu lista de pendientes',groupNotes:'Notas del grupo',del:'Borrar',done:'Listo',
+ copied:'Invitación copiada',codeT:c=>'Código: '+c,invite:(n,u,c)=>`Únete a mi grupo «${n}» en Cineclub: ${u} · código ${c}`,scoreSaved:n=>'Nota guardada: '+n,errSave:'No se pudo guardar',cmSaved:'Comentario guardado',errRemove:'No se pudo quitar',sure:'¿Seguro? Pulsa otra vez',deleted:'Borrada',errDel:'No se pudo borrar',
+ choosePhoto:'Elegir foto',removePhoto:'Quitar foto',orPick:'O elige un dibujo',color:'Color',profSaved:'Perfil guardado',errPhoto:'No se pudo leer la foto',
+ authErr:c=>`No se pudo iniciar sesión (${c}). Revisa la conexión y vuelve a abrir la app.`,slowConn:'Está tardando en conectar… revisa la conexión.',
+ footer:'Datos e imágenes de <a href="https://www.themoviedb.org" target="_blank" rel="noopener">TMDB</a>. Este producto usa la API de TMDB pero no está avalado ni certificado por TMDB. Disponibilidad en plataformas facilitada por JustWatch. Libros: Google Books.'},
+en:{heroSub:'Films, series and books with friends: rate what you watch and read, and see your ranking.',
+ installB:'Install it first:',installIOS:'tap <b>Share</b> (the square with the arrow) and then <b>Add to Home Screen</b>.',installOther:'open the browser menu and choose <b>Install app</b> or <b>Add to Home Screen</b>.',installAfter:' Then open it from the icon and join your group from there: on iPhone, the installed app and Safari don’t share your session.',
+ yourGroups:'Your groups',whatName:'What’s your name?',namePh:'Your name or nickname',createGroup:'Create a group',groupPh:'E.g. Sofa gang',create:'Create',joinCode:'Join with a code',codePh:'6-letter code',enter:'Join',yourProfile:'Your profile',edit:'Edit ›',language:'Language',
+ nameFirst:'Enter your name first',errCreate:'Couldn’t create the group',searching:'Searching…',noCode:'No group has that code.',errJoin:'Couldn’t join. Try again.',
+ loading:'Loading…',loadingGroup:'Loading the group…',slow:'This is taking longer than usual. Check your connection.',notMemberLong:'You’re not in this group. Ask for the code and join from the home screen.',goHome:'Go to home',connErr:'Connection problem',noGroup:'This group no longer exists.',notMember:'You’re not in this group.',
+ all:'All',films:'Films',series:'Series',allPlat:'All platforms',allGen:'All genres',secCine:'Film & TV',secBooks:'Books',you:' (you)',
+ tRanking:'Ranking',tPerson:'By person',tVote:'Rate',tPend:'Wishlist',noFilter:'Nothing matches these filters.',clearF:'Clear filters',
+ noRankH:'No ranking yet',noRankP:'Add a title and rate it. As soon as someone votes, it shows up here.',votes:n=>n===1?'1 vote':n+' votes',rankOf:g=>g+' ranking',top10:'Overall top 10',only10:'Show only the top 10',fullRank:n=>`See the full ranking (${n})`,see:n=>`See ${n} ›`,
+ noTitlesH:'No titles yet',noTitlesP:'Tap “Add” and search for a title.',toRate:'Not rated by you yet',rated:'Rated by you',add:'＋ Add',
+ groupAvg:n=>'Group average '+n,nothingPendH:'Nothing on the list',nothingPendP:w=>`Open any title and tap “${w}” to save it here.`,yourPend:'Your list',noPendYou:w=>`Your list is empty. Tap “${w}” on any title.`,
+ recsH:'Recommended for you',recsP:'based on people with similar taste',affinity:'Match with you',noCommon:'not enough titles in common',editProfile:'Edit profile',ratedN:'Rated',theirAvg:'Average',favGenre:'Favourite genre',youNone:'You haven’t rated anything yet.',theyNone:'Hasn’t rated anything yet.',yourTop:'Your top',topOf:n=>n+'’s top',groupAvgL:n=>'group avg '+n,
+ statsH:'Group stats',range:(a,b)=>`scores from ${a} to ${b}`,generous:'Most generous',harsh:'Toughest critic',avgN:n=>'avg '+n,noVotes:'no votes',yourScore:n=>'your score '+n,inList:'On your list',rate:'Rate ›',kBook:'Book',kSeries:'Series',kFilm:'Film',
+ wc:{want:'Want to watch',wantN:n=>n+(n>1?' want to watch':' wants to watch'),wantWho:'Want to watch',seen:'Seen it? Rate it',none:'No one has rated it yet.',by:'added by',grp:'What the group wants to watch',most:'Most wanted',pol:'Most divisive',add:'Add a film or series'},
+ wb:{want:'Want to read',wantN:n=>n+(n>1?' want to read':' wants to read'),wantWho:'Want to read',seen:'Read it? Rate it',none:'No one has rated it yet.',by:'added by',grp:'What the group wants to read',most:'Most wanted',pol:'Most divisive',add:'Add a book'},
+ phBook:'Title or author…',phTitle:'Search for a title…',typeToSearch:'Type to search',trending:'Trending this week',manualQ:'Not there? Add it manually',close:'Close',results:'Results',already:' · already in the group',noResBook:'No results. Try another title or author, or add it manually.',noResFilm:'No results. Try another title or add it manually.',errSearchBook:'Search isn’t working right now. Try again later or add it manually.',errSearch:'Couldn’t search. Check your connection or add it manually.',alreadyT:'Already in the group',errAdd:'Couldn’t add it',
+ manualH:'Add manually',title:'Title',authorOpt:'Author (optional)',year:'Year',addBtn:'Add',cancel:'Cancel',
+ gbooks:'View on Google Books ↗',genres:'Genres',manualNoProv:'Added manually: no platform data.',findingProv:'Finding where to watch…',noProv:'Not on any subscription platform in Spain right now.',rentBuy:'Rent or buy:',allOpts:'See all options ↗',avgOf:n=>'average of '+n,moreInfo:'More info',whereES:'Where to watch in Spain',yourNote:'Your score',commentPh:'Comment (optional)',save:'Save',unvote:'Remove my score',onList:'✓ On your list',groupNotes:'Group scores',del:'Delete',done:'Done',
+ copied:'Invite copied',codeT:c=>'Code: '+c,invite:(n,u,c)=>`Join my group “${n}” on Cineclub: ${u} · code ${c}`,scoreSaved:n=>'Score saved: '+n,errSave:'Couldn’t save',cmSaved:'Comment saved',errRemove:'Couldn’t remove it',sure:'Sure? Tap again',deleted:'Deleted',errDel:'Couldn’t delete',
+ choosePhoto:'Choose photo',removePhoto:'Remove photo',orPick:'Or pick a drawing',color:'Colour',profSaved:'Profile saved',errPhoto:'Couldn’t read the photo',
+ authErr:c=>`Couldn’t sign in (${c}). Check your connection and reopen the app.`,slowConn:'Taking a while to connect… check your connection.',
+ footer:'Data and images from <a href="https://www.themoviedb.org" target="_blank" rel="noopener">TMDB</a>. This product uses the TMDB API but is not endorsed or certified by TMDB. Streaming availability provided by JustWatch. Books: Google Books.'},
+eu:{heroSub:'Filmak, telesailak eta liburuak taldean: puntuatu ikusten eta irakurtzen duzuena, eta ezagutu zuen sailkapena.',
+ installB:'Instalatu lehenik:',installIOS:'sakatu <b>Partekatu</b> (gezia duen laukia) eta gero <b>Gehitu hasierako pantailan</b>.',installOther:'ireki nabigatzailearen menua eta aukeratu <b>Instalatu aplikazioa</b> edo <b>Gehitu hasierako pantailan</b>.',installAfter:' Gero, ireki ikonotik eta sartu zure taldean handik: iPhonen, instalatutako aplikazioak eta Safarik ez dute saioa partekatzen.',
+ yourGroups:'Zure taldeak',whatName:'Nola duzu izena?',namePh:'Zure izena edo ezizena',createGroup:'Sortu talde bat',groupPh:'Adib.: Sofakoak',create:'Sortu',joinCode:'Batu kode batekin',codePh:'6 letrako kodea',enter:'Sartu',yourProfile:'Zure profila',edit:'Editatu ›',language:'Hizkuntza',
+ nameFirst:'Idatzi zure izena lehenik',errCreate:'Ezin izan da taldea sortu',searching:'Bilatzen…',noCode:'Ez dago kode hori duen talderik.',errJoin:'Ezin izan da sartu. Saiatu berriro.',
+ loading:'Kargatzen…',loadingGroup:'Taldea kargatzen…',slow:'Ohi baino gehiago ari da tardatzen. Egiaztatu konexioa.',notMemberLong:'Ez zaude talde honetan. Eskatu kodea eta batu hasierako pantailatik.',goHome:'Joan hasierara',connErr:'Konexio-arazoa',noGroup:'Talde hau jada ez dago.',notMember:'Ez zaude talde honetan.',
+ all:'Denak',films:'Filmak',series:'Telesailak',allPlat:'Plataforma guztiak',allGen:'Genero guztiak',secCine:'Zinema eta telesailak',secBooks:'Liburuak',you:' (zu)',
+ tRanking:'Sailkapena',tPerson:'Pertsonaka',tVote:'Bozkatu',tPend:'Zerrenda',noFilter:'Ezer ez iragazki hauekin.',clearF:'Kendu iragazkiak',
+ noRankH:'Oraindik ez dago sailkapenik',noRankP:'Gehitu izenburu bat eta puntuatu. Norbaitek bozkatu bezain laster, hemen agertuko da.',votes:n=>n+' boto',rankOf:g=>g+': sailkapena',top10:'Top 10 orokorra',only10:'Ikusi top 10a bakarrik',fullRank:n=>`Ikusi sailkapen osoa (${n})`,see:n=>`Ikusi ${n} ›`,
+ noTitlesH:'Oraindik ez dago izenbururik',noTitlesP:'Sakatu «Gehitu» eta bilatu izenburu bat.',toRate:'Puntuatu gabe dituzunak',rated:'Zuk puntuatuak',add:'＋ Gehitu',
+ groupAvg:n=>'Taldearen batez bestekoa: '+n,nothingPendH:'Zerrenda hutsik',nothingPendP:w=>`Ireki edozein izenburu eta sakatu «${w}» hemen gordetzeko.`,yourPend:'Zure zerrenda',noPendYou:w=>`Zure zerrenda hutsik dago. Sakatu «${w}» edozein izenburutan.`,
+ recsH:'Zuretzako gomendioak',recsP:'zure antzeko gustuak dituztenen arabera',affinity:'Zurekiko kidetasuna',noCommon:'ez dago nahikoa izenburu komun',editProfile:'Editatu profila',ratedN:'Puntuatuak',theirAvg:'Batez bestekoa',favGenre:'Genero gogokoena',youNone:'Oraindik ez duzu ezer puntuatu.',theyNone:'Oraindik ez du ezer puntuatu.',yourTop:'Zure topa',topOf:n=>'Top: '+n,groupAvgL:n=>'taldearen batez bestekoa '+n,
+ statsH:'Taldearen datuak',range:(a,b)=>`notak: ${a} – ${b}`,generous:'Eskuzabalena',harsh:'Kritikari zorrotzena',avgN:n=>'batez bestekoa '+n,noVotes:'botorik ez',yourScore:n=>'zure nota: '+n,inList:'Zure zerrendan',rate:'Puntuatu ›',kBook:'Liburua',kSeries:'Telesaila',kFilm:'Filma',
+ wc:{want:'Ikusi nahi dut',wantN:n=>n+(n>1?' ikusi nahi dute':' ikusi nahi du'),wantWho:'Ikusi nahi dute',seen:'Ikusi duzu? Jarri nota',none:'Inork ez du oraindik puntuatu.',by:'gehitzailea:',grp:'Taldeak ikusi nahi duena',most:'Gehien itxarondakoa',pol:'Eztabaidagarriena',add:'Gehitu filma edo telesaila'},
+ wb:{want:'Irakurri nahi dut',wantN:n=>n+(n>1?' irakurri nahi dute':' irakurri nahi du'),wantWho:'Irakurri nahi dute',seen:'Irakurri duzu? Jarri nota',none:'Inork ez du oraindik puntuatu.',by:'gehitzailea:',grp:'Taldeak irakurri nahi duena',most:'Gehien itxarondakoa',pol:'Eztabaidagarriena',add:'Gehitu liburua'},
+ phBook:'Izenburua edo egilea…',phTitle:'Bilatu izenburu bat…',typeToSearch:'Idatzi bilatzeko',trending:'Asteko joerak',manualQ:'Ez da agertzen? Gehitu eskuz',close:'Itxi',results:'Emaitzak',already:' · taldean dago jada',noResBook:'Ez dago emaitzarik. Saiatu beste izenburu edo egile batekin, edo gehitu eskuz.',noResFilm:'Ez dago emaitzarik. Saiatu beste izenburu batekin edo gehitu eskuz.',errSearchBook:'Une honetan ezin da bilatu. Saiatu geroago edo gehitu eskuz.',errSearch:'Ezin izan da bilatu. Egiaztatu konexioa edo gehitu eskuz.',alreadyT:'Taldean zegoen jada',errAdd:'Ezin izan da gehitu',
+ manualH:'Gehitu eskuz',title:'Izenburua',authorOpt:'Egilea (aukerakoa)',year:'Urtea',addBtn:'Gehitu',cancel:'Utzi',
+ gbooks:'Ikusi Google Booksen ↗',genres:'Generoak',manualNoProv:'Eskuz gehitua: ez dago plataformen daturik.',findingProv:'Non ikusi bilatzen…',noProv:'Une honetan ez dago Espainiako harpidetza-plataformetan.',rentBuy:'Alokatu edo erosi:',allOpts:'Ikusi aukera guztiak ↗',avgOf:n=>'batez bestekoa ('+n+')',moreInfo:'Informazio gehiago',whereES:'Non ikusi Espainian',yourNote:'Zure nota',commentPh:'Iruzkina (aukerakoa)',save:'Gorde',unvote:'Kendu nire nota',onList:'✓ Zure zerrendan',groupNotes:'Taldearen notak',del:'Ezabatu',done:'Eginda',
+ copied:'Gonbidapena kopiatuta',codeT:c=>'Kodea: '+c,invite:(n,u,c)=>`Batu nire «${n}» taldera Cineclub-en: ${u} · kodea: ${c}`,scoreSaved:n=>'Nota gordeta: '+n,errSave:'Ezin izan da gorde',cmSaved:'Iruzkina gordeta',errRemove:'Ezin izan da kendu',sure:'Ziur? Sakatu berriro',deleted:'Ezabatuta',errDel:'Ezin izan da ezabatu',
+ choosePhoto:'Aukeratu argazkia',removePhoto:'Kendu argazkia',orPick:'Edo aukeratu marrazki bat',color:'Kolorea',profSaved:'Profila gordeta',errPhoto:'Ezin izan da argazkia irakurri',
+ authErr:c=>`Ezin izan da saioa hasi (${c}). Egiaztatu konexioa eta ireki berriro aplikazioa.`,slowConn:'Konektatzeko denbora behar du… egiaztatu konexioa.',
+ footer:'Datuak eta irudiak: <a href="https://www.themoviedb.org" target="_blank" rel="noopener">TMDB</a>. Produktu honek TMDBren APIa erabiltzen du, baina TMDBk ez du onetsi edo ziurtatu. Plataformetako eskuragarritasuna: JustWatch. Liburuak: Google Books.'}
+};
+const T=()=>L[LANG];
+const TMDB_LANG={es:'es-ES',en:'en-US',eu:'eu-ES'};
+/* géneros: se guardan en español y se traducen al mostrar */
+const GT={
+ en:{'Acción':'Action','Aventura':'Adventure','Animación':'Animation','Comedia':'Comedy','Crimen':'Crime','Documental':'Documentary','Drama':'Drama','Familia':'Family','Fantasía':'Fantasy','Historia':'History','Terror':'Horror','Música':'Music','Misterio':'Mystery','Romance':'Romance','Ciencia ficción':'Science fiction','Película de TV':'TV movie','Suspense':'Thriller','Bélica':'War','Western':'Western','Noticias':'News','Telenovela':'Soap',
+  'Novela':'Fiction','Novela negra':'Crime fiction','Romántica':'Romance','Histórica':'Historical','Biografía':'Biography','Ensayo':'Non-fiction','Juvenil':'Young adult','Cómic':'Comics','Poesía':'Poetry','Clásico':'Classic','Autoayuda':'Self-help'},
+ eu:{'Acción':'Ekintza','Aventura':'Abentura','Animación':'Animazioa','Comedia':'Komedia','Crimen':'Krimena','Documental':'Dokumentala','Drama':'Drama','Familia':'Familia','Fantasía':'Fantasia','Historia':'Historia','Terror':'Beldurra','Música':'Musika','Misterio':'Misterioa','Romance':'Amodiozkoa','Ciencia ficción':'Zientzia-fikzioa','Película de TV':'Telebista-filma','Suspense':'Suspensea','Bélica':'Gerrakoa','Western':'Westerna','Noticias':'Albisteak','Telenovela':'Telenobela',
+  'Novela':'Eleberria','Novela negra':'Eleberri beltza','Romántica':'Erromantikoa','Histórica':'Historikoa','Biografía':'Biografia','Ensayo':'Saiakera','Juvenil':'Gazteentzat','Cómic':'Komikia','Poesía':'Poesia','Clásico':'Klasikoa','Autoayuda':'Autolaguntza'}
+};
+const gn=g=>(GT[LANG]&&GT[LANG][g])||g;
+
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
@@ -187,7 +268,7 @@ const hue=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))%360;retu
 const grad=s=>{const h=hue(s);return `linear-gradient(160deg,hsl(${h} 70% 45%),hsl(${(h+50)%360} 65% 22%))`};
 const avc=s=>`hsl(${hue(s)} 55% 42%)`;
 const ini=s=>esc((String(s||'?').trim()[0]||'?').toUpperCase());
-const fmt=n=>n.toFixed(1).replace('.',',');
+const fmt=n=>LANG==='en'?n.toFixed(1):n.toFixed(1).replace('.',',');
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9 ]/g,'').trim();
 const okPath=p=>typeof p==='string'&&/^\/[\w.-]+$/.test(p);
 const img=(p,w)=>okPath(p)?`<img src="${IMG}${w}${p}" alt="" loading="lazy">`:'';
@@ -197,6 +278,12 @@ let groups=[],cur=null,group=null,members={},titles={},votes={},wants={},unsubs=
 let F={k:'',g:'',p:''},GM={movie:{},tv:{}},live={};
 try{myName=localStorage.getItem('cine_name')||'';F=Object.assign(F,JSON.parse(localStorage.getItem('cine_f')||'{}'))}catch(e){}
 const saveName=n=>{myName=n;try{localStorage.setItem('cine_name',n)}catch(e){}};
+const saveF=()=>{try{localStorage.setItem('cine_f',JSON.stringify(F))}catch(e){}};
+let SEC='cine';try{SEC=localStorage.getItem('cine_sec')==='libros'?'libros':'cine'}catch(e){}
+const inSec=t=>SEC==='libros'?t.kind==='b':t.kind!=='b';
+const W=()=>SEC==='libros'?T().wb:T().wc;
+
+/* ---------- avatar y perfil ---------- */
 let myAv={p:'',e:'',c:''},draftAv=null;
 try{myAv=Object.assign(myAv,JSON.parse(localStorage.getItem('cine_av')||'{}'))}catch(e){}
 const okPhoto=s=>typeof s==='string'&&s.length<90000&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(s);
@@ -209,18 +296,20 @@ function avHtml(a,name,id,cls=''){a=a||{};
   return `<span class="av ${cls}" style="background:${bg}">${ini(name)}</span>`;
 }
 const avatar=(u,cls)=>{const m=members[u]||{};return avHtml(u===me&&!m.av?myAv:m.av,m.name||'?',u,cls)};
+const langPick=()=>`<div class="lpick" role="group" aria-label="${esc(T().language)}">${LANGS.map(([c,n])=>`<button type="button" class="fc" data-lang="${c}" aria-pressed="${LANG===c}">${n}</button>`).join('')}</div>`;
 function profileSheet(){
   draftAv={...myAv};openSheet('prof');
-  $('#panel').innerHTML=`<div class="grab"></div><h3>Tu perfil</h3>
+  $('#panel').innerHTML=`<div class="grab"></div><h3>${T().yourProfile}</h3>
   <form id="fProf" style="display:grid;gap:12px;margin-top:10px" autocomplete="off">
     <div style="display:flex;justify-content:center" id="pv"></div>
-    <input id="pn" placeholder="Tu nombre o apodo" maxlength="24" value="${esc(myName)}" required>
-    <div class="row"><label class="btn" style="flex:1;display:grid;place-items:center;min-height:44px;border-radius:12px;cursor:pointer">Elegir foto<input type="file" id="pf" accept="image/*" hidden></label><button type="button" class="ghost" id="nophoto">Quitar foto</button></div>
-    <div class="lbl">O elige un dibujo</div>
+    <input id="pn" placeholder="${esc(T().namePh)}" maxlength="24" value="${esc(myName)}" required>
+    <div class="row"><label class="btn" style="flex:1;display:grid;place-items:center;min-height:44px;border-radius:12px;cursor:pointer">${T().choosePhoto}<input type="file" id="pf" accept="image/*" hidden></label><button type="button" class="ghost" id="nophoto">${T().removePhoto}</button></div>
+    <div class="lbl">${T().orPick}</div>
     <div class="epick"><button type="button" class="ep" data-ae="">Aa</button>${EMOJIS.map(e=>`<button type="button" class="ep" data-ae="${e}">${e}</button>`).join('')}</div>
-    <div class="lbl">Color</div>
-    <div class="cpick">${COLORS.map(c=>`<button type="button" class="cp" data-ac="${c}" style="background:${c}" aria-label="Color"></button>`).join('')}</div>
-    <button class="btn">Guardar</button><button type="button" class="ghost" data-close>Cancelar</button>
+    <div class="lbl">${T().color}</div>
+    <div class="cpick">${COLORS.map(c=>`<button type="button" class="cp" data-ac="${c}" style="background:${c}" aria-label="${esc(T().color)}"></button>`).join('')}</div>
+    <div class="lbl">${T().language}</div>${langPick()}
+    <button class="btn">${T().save}</button><button type="button" class="ghost" data-close>${T().cancel}</button>
   </form>`;
   paintProf();
 }
@@ -242,49 +331,36 @@ async function photoToData(file){
 async function saveProfile(){
   const n=$('#pn').value.trim();if(!n){$('#pn').focus();return}
   saveName(n);myAv={...draftAv};try{localStorage.setItem('cine_av',JSON.stringify(myAv))}catch(e){}
-  closeSheet();toast('Perfil guardado');
+  closeSheet();toast(T().profSaved);
   for(const g of groups){setDoc(D('groups',g.id,'members',me),{id:me,name:myName,av:myAv},{merge:true}).catch(()=>{})}
-  if(!cur)renderHome();else renderGroup();
+  rerender();
 }
-const saveF=()=>{try{localStorage.setItem('cine_f',JSON.stringify(F))}catch(e){}};
-let SEC='cine';try{SEC=localStorage.getItem('cine_sec')==='libros'?'libros':'cine'}catch(e){}
-const inSec=t=>SEC==='libros'?t.kind==='b':t.kind!=='b';
-const W=()=>SEC==='libros'
- ?{want:'Quiero leerlo',wantN:n=>n+(n>1?' quieren leerlo':' quiere leerlo'),wantWho:'Quieren leerlo',seen:'¿Lo has leído? Ponle nota',none:'Nadie lo ha puntuado todavía.',by:'añadido por',grp:'Lo que quiere leer el grupo',most:'El más esperado',pol:'El más polémico',add:'Añadir libro'}
- :{want:'Quiero verla',wantN:n=>n+(n>1?' quieren verla':' quiere verla'),wantWho:'Quieren verla',seen:'¿La has visto? Ponle nota',none:'Nadie la ha puntuado todavía.',by:'añadida por',grp:'Lo que quiere ver el grupo',most:'La más esperada',pol:'La más polémica',add:'Añadir peli o serie'};
-const okCover=u=>typeof u==='string'&&/^https:\/\/(books\.google\.com|books\.googleusercontent\.com)\/[^\s"'<>]+$/.test(u);
-const coverImg=(t,w)=>t.kind==='b'?(okCover(t.cover)?`<img src="${esc(t.cover)}" alt="" loading="lazy">`:''):img(t.poster,w);
-/* ---------- Google Books ---------- */
-const BG=['Novela','Fantasía','Ciencia ficción','Novela negra','Romántica','Terror','Histórica','Biografía','Ensayo','Juvenil','Cómic','Poesía','Clásico','Autoayuda'];
-const BMAP=[[/fantas/i,'Fantasía'],[/science fiction|ciencia ficci/i,'Ciencia ficción'],[/myster|detective|crime|thriller|suspense|polic|negra/i,'Novela negra'],[/romance|love stor|rom[aá]nt/i,'Romántica'],[/horror|terror/i,'Terror'],[/histor/i,'Histórica'],[/biograph|memoir|autobiog/i,'Biografía'],[/juvenile|young adult|children|infantil|juvenil/i,'Juvenil'],[/comic|graphic novel/i,'Cómic'],[/poetry|poes/i,'Poesía'],[/self-help|autoayuda/i,'Autoayuda'],[/philosoph|psycholog|business|econom|science|social|politic|essay|ensayo|religion/i,'Ensayo']];
-function bookGenres(cats){const g=new Set();(cats||[]).forEach(c=>BMAP.forEach(([r,n])=>{if(r.test(c))g.add(n)}));if(!g.size&&(cats||[]).some(c=>/fiction|ficci|novel/i.test(c)))g.add('Novela');return[...g].slice(0,3)}
-async function gbooks(q,lang){const u=new URL('https://www.googleapis.com/books/v1/volumes');u.searchParams.set('q',q);u.searchParams.set('maxResults','15');u.searchParams.set('printType','books');if(lang)u.searchParams.set('langRestrict',lang);const r=await fetch(u);if(!r.ok)throw new Error('gb '+r.status);return r.json()}
-const fixCover=u=>{if(!u)return'';u=String(u).replace(/^http:/,'https:').replace(/&edge=curl/,'');return okCover(u)?u:''};
-function toBook(v){const i=v.volumeInfo||{},il=i.imageLinks||{},link=String(i.infoLink||'').replace(/^http:/,'https:');
-  return{id:'gb'+String(v.id).replace(/[^\w-]/g,''),gb:v.id,kind:'b',title:i.title||'',author:(i.authors||[]).slice(0,2).join(', '),year:(i.publishedDate||'').slice(0,4),cover:fixCover(il.thumbnail||il.smallThumbnail),g:bookGenres(i.categories),ov:String(i.description||'').replace(/<[^>]+>/g,' ').slice(0,700),link:/^https:\/\/(books|play)\.google\./.test(link)?link:''}}
-async function searchBooks(q){
-  let items=((await gbooks(q,'es')).items||[]);
-  if(items.length<4){try{items=items.concat((await gbooks(q)).items||[])}catch(e){}}
-  const seen=new Set(),out=[];
-  for(const v of items){const b=toBook(v);const k=norm(b.title)+'|'+norm(b.author);if(!b.title||seen.has(k))continue;seen.add(k);out.push(b)}
-  out.sort((a,b)=>(!!b.cover)-(!!a.cover));
-  return out.slice(0,10);
+function setLang(l){
+  if(!L[l])return;LANG=l;try{localStorage.setItem('cine_lang',l)}catch(e){}
+  applyStatic();
+  const keepProf=sheetKind==='prof';
+  if(keepProf){const n=$('#pn').value,d={...draftAv};profileSheet();$('#pn').value=n;draftAv=d;paintProf()}
+  rerender();
 }
+function applyStatic(){document.documentElement.lang=LANG;const f=$('#foot');if(f)f.innerHTML=T().footer}
+function rerender(){if(!ready)return;if(!cur)renderHome();else renderGroup()}
 
 function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2000)}
 const setHeader=h=>$('#top').innerHTML=h;
 const heroHeader=sub=>setHeader(`<div class="hero"><h1>CINECLUB</h1><p>${esc(sub)}</p></div>`);
-const kindTxt=t=>t.kind==='b'?'Libro':t.kind==='s'?'Serie':'Peli';
-const nameOf=u=>(members[u]&&members[u].name)||'Alguien';
+const kindTxt=t=>t.kind==='b'?T().kBook:t.kind==='s'?T().kSeries:T().kFilm;
+const nameOf=u=>(members[u]&&members[u].name)||'?';
 const vsOf=id=>Object.values(votes).filter(v=>v.t===id);
 const wsOf=id=>Object.values(wants).filter(w=>w.t===id);
+const okCover=u=>typeof u==='string'&&/^https:\/\/(books\.google\.com|books\.googleusercontent\.com)\/[^\s"'<>]+$/.test(u);
+const coverImg=(t,w)=>t.kind==='b'?(okCover(t.cover)?`<img src="${esc(t.cover)}" alt="" loading="lazy">`:''):img(t.poster,w);
 const poster=(t,w='w342',extra='')=>{const i=coverImg(t,w);return `<div class="poster${i?'':' noimg'}" style="background:${grad(t.title)}">${i}${extra||'<span></span>'}<span class="t">${esc(t.title)}</span></div>`};
 const mini=t=>`<span class="mini" style="background:${grad(t.title)}">${coverImg(t,'w92')||ini(t.title)}</span>`;
 
 /* ---------- TMDB ---------- */
-async function tm(path,params={}){
+async function tm(path,params={},lang){
   const u=new URL('https://api.themoviedb.org/3'+path);
-  u.searchParams.set('api_key',TMDB);u.searchParams.set('language','es-ES');
+  u.searchParams.set('api_key',TMDB);u.searchParams.set('language',lang||TMDB_LANG[LANG]);
   for(const k in params)u.searchParams.set(k,params[k]);
   const r=await fetch(u);if(!r.ok)throw new Error('tmdb '+r.status);return r.json();
 }
@@ -292,7 +368,7 @@ const TVX={10759:['Acción','Aventura'],10765:['Ciencia ficción','Fantasía'],1
 async function loadGenres(){
   try{const c=JSON.parse(localStorage.getItem('cine_gen')||'null');if(c&&c.at>Date.now()-7*864e5){GM=c.gm;return}}catch(e){}
   try{
-    const [m,t]=await Promise.all([tm('/genre/movie/list'),tm('/genre/tv/list')]);
+    const [m,t]=await Promise.all([tm('/genre/movie/list',{},'es-ES'),tm('/genre/tv/list',{},'es-ES')]);
     GM={movie:{},tv:{}};m.genres.forEach(g=>GM.movie[g.id]=[g.name]);t.genres.forEach(g=>GM.tv[g.id]=TVX[g.id]||[g.name]);
     try{localStorage.setItem('cine_gen',JSON.stringify({at:Date.now(),gm:GM}))}catch(e){}
   }catch(e){}
@@ -313,6 +389,23 @@ async function providers(t){
   return{flat:flat.filter((p,i,a)=>a.findIndex(x=>x.n===p.n)===i),rent,link:es.link||''};
 }
 
+/* ---------- Google Books ---------- */
+const BG=['Novela','Fantasía','Ciencia ficción','Novela negra','Romántica','Terror','Histórica','Biografía','Ensayo','Juvenil','Cómic','Poesía','Clásico','Autoayuda'];
+const BMAP=[[/fantas/i,'Fantasía'],[/science fiction|ciencia ficci/i,'Ciencia ficción'],[/myster|detective|crime|thriller|suspense|polic|negra/i,'Novela negra'],[/romance|love stor|rom[aá]nt/i,'Romántica'],[/horror|terror/i,'Terror'],[/histor/i,'Histórica'],[/biograph|memoir|autobiog/i,'Biografía'],[/juvenile|young adult|children|infantil|juvenil/i,'Juvenil'],[/comic|graphic novel/i,'Cómic'],[/poetry|poes/i,'Poesía'],[/self-help|autoayuda/i,'Autoayuda'],[/philosoph|psycholog|business|econom|science|social|politic|essay|ensayo|religion/i,'Ensayo']];
+function bookGenres(cats){const g=new Set();(cats||[]).forEach(c=>BMAP.forEach(([r,n])=>{if(r.test(c))g.add(n)}));if(!g.size&&(cats||[]).some(c=>/fiction|ficci|novel/i.test(c)))g.add('Novela');return[...g].slice(0,3)}
+async function gbooks(q,lang){const u=new URL('https://www.googleapis.com/books/v1/volumes');u.searchParams.set('q',q);u.searchParams.set('maxResults','15');u.searchParams.set('printType','books');if(lang)u.searchParams.set('langRestrict',lang);const r=await fetch(u);if(!r.ok)throw new Error('gb '+r.status);return r.json()}
+const fixCover=u=>{if(!u)return'';u=String(u).replace(/^http:/,'https:').replace(/&edge=curl/,'');return okCover(u)?u:''};
+function toBook(v){const i=v.volumeInfo||{},il=i.imageLinks||{},link=String(i.infoLink||'').replace(/^http:/,'https:');
+  return{id:'gb'+String(v.id).replace(/[^\w-]/g,''),gb:v.id,kind:'b',title:i.title||'',author:(i.authors||[]).slice(0,2).join(', '),year:(i.publishedDate||'').slice(0,4),cover:fixCover(il.thumbnail||il.smallThumbnail),g:bookGenres(i.categories),ov:String(i.description||'').replace(/<[^>]+>/g,' ').slice(0,700),link:/^https:\/\/(books|play)\.google\./.test(link)?link:''}}
+async function searchBooks(q){
+  let items=((await gbooks(q,LANG)).items||[]);
+  if(items.length<4){try{items=items.concat((await gbooks(q)).items||[])}catch(e){}}
+  const seen=new Set(),out=[];
+  for(const v of items){const b=toBook(v);const k=norm(b.title)+'|'+norm(b.author);if(!b.title||seen.has(k))continue;seen.add(k);out.push(b)}
+  out.sort((a,b)=>(!!b.cover)-(!!a.cover));
+  return out.slice(0,10);
+}
+
 /* ---------- stats ---------- */
 function stats(){
   const out={};
@@ -330,21 +423,22 @@ function affinity(u){
   return 1-com.reduce((a,v)=>a+Math.abs(v.s-mine[v.t]),0)/com.length/9;
 }
 
-/* ---------- home ---------- */
+/* ---------- inicio ---------- */
 const standalone=()=>navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
 const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 function renderHome(){
-  heroHeader('Películas, series y libros en grupo: puntuad lo que veáis y leáis, y descubrid vuestro ranking.');
-  const tip=!standalone()?`<div class="install"><b>Instálala primero:</b> ${isIOS()?'toca <b>Compartir</b> (el cuadrado con la flecha) y luego <b>Añadir a pantalla de inicio</b>.':'abre el menú del navegador y elige <b>Instalar app</b> o <b>Añadir a pantalla de inicio</b>.'} Después ábrela desde el icono y entra a tu grupo desde ahí: en iPhone, la app instalada y Safari no comparten tu sesión.</div>`:'';
-  $('#app').innerHTML=`<div class="home">${tip}
-    ${groups.length?`<div><div class="sec">Tus grupos</div><div class="glist">${groups.map(g=>`<button data-g="${esc(g.id)}"><span class="mini" style="background:${grad(g.name)}">${ini(g.name)}</span><span class="disp">${esc(g.name)}</span><span class="mut">›</span></button>`).join('')}</div></div>`:''}
-    ${!myName?`<div class="ticket"><h3>¿Cómo te llamas?</h3><input id="nm" placeholder="Tu nombre o apodo" maxlength="24" autocomplete="nickname"></div>`:''}
-    <form class="ticket" id="fNew"><h3>Crear un grupo</h3><div class="row"><input id="gn" placeholder="Ej: Los del sofá" maxlength="32" required><button class="btn">Crear</button></div></form>
-    <form class="ticket" id="fJoin"><h3>Unirme con código</h3><div class="row"><input id="gc" placeholder="Código de 6 letras" maxlength="6" autocapitalize="characters" style="text-transform:uppercase;letter-spacing:.15em" required><button class="btn">Entrar</button></div><span class="mut" id="jm"></span></form>
-    ${myName?`<button class="ticket profc" id="prof">${avHtml(myAv,myName,me)}<span style="flex:1;text-align:start"><span class="mut">Tu perfil</span><b class="disp" style="display:block;font-size:24px">${esc(myName)}</b></span><span class="mut">Editar ›</span></button>`:''}
+  const t=T();
+  heroHeader(t.heroSub);
+  const tip=!standalone()?`<div class="install"><b>${t.installB}</b> ${isIOS()?t.installIOS:t.installOther}${t.installAfter}</div>`:'';
+  $('#app').innerHTML=`<div class="home">${langPick()}${tip}
+    ${groups.length?`<div><div class="sec">${t.yourGroups}</div><div class="glist">${groups.map(g=>`<button data-g="${esc(g.id)}"><span class="mini" style="background:${grad(g.name)}">${ini(g.name)}</span><span class="disp">${esc(g.name)}</span><span class="mut">›</span></button>`).join('')}</div></div>`:''}
+    ${!myName?`<div class="ticket"><h3>${t.whatName}</h3><input id="nm" placeholder="${esc(t.namePh)}" maxlength="24" autocomplete="nickname"></div>`:''}
+    <form class="ticket" id="fNew"><h3>${t.createGroup}</h3><div class="row"><input id="gn" placeholder="${esc(t.groupPh)}" maxlength="32" required><button class="btn">${t.create}</button></div></form>
+    <form class="ticket" id="fJoin"><h3>${t.joinCode}</h3><div class="row"><input id="gc" placeholder="${esc(t.codePh)}" maxlength="6" autocapitalize="characters" style="text-transform:uppercase;letter-spacing:.15em" required><button class="btn">${t.enter}</button></div><span class="mut" id="jm"></span></form>
+    ${myName?`<button class="ticket profc" id="prof">${avHtml(myAv,myName,me)}<span style="flex:1;text-align:start"><span class="mut">${t.yourProfile}</span><b class="disp" style="display:block;font-size:24px">${esc(myName)}</b></span><span class="mut">${t.edit}</span></button>`:''}
   </div>`;
 }
-function getName(){const el=$('#nm');if(el){const v=el.value.trim();if(!v){el.focus();toast('Pon tu nombre primero');return null}saveName(v)}return myName}
+function getName(){const el=$('#nm');if(el){const v=el.value.trim();if(!v){el.focus();toast(T().nameFirst);return null}saveName(v)}return myName}
 
 async function createGroup(name){
   if(!getName())return;
@@ -356,220 +450,226 @@ async function createGroup(name){
     await setDoc(D('codes',code),{g:id,by:me});
     await setDoc(D('users',me,'groups',id),{id,name,code});
     location.hash='g-'+id;
-  }catch(e){console.error(e);toast('No se pudo crear el grupo')}
+  }catch(e){console.error(e);toast(T().errCreate)}
 }
 async function joinGroup(code){
   if(!getName())return;
-  const jm=$('#jm');jm.textContent='Buscando…';
+  const jm=$('#jm');jm.textContent=T().searching;
   try{
     const c=await getDoc(D('codes',code));
-    if(!c.exists()){jm.textContent='No hay ningún grupo con ese código.';return}
+    if(!c.exists()){jm.textContent=T().noCode;return}
     const gid=c.data().g;
     await setDoc(D('groups',gid,'members',me),{id:me,name:myName,av:myAv,at:Date.now()},{merge:true});
     const g=(await getDoc(D('groups',gid))).data();
     await setDoc(D('users',me,'groups',gid),{id:gid,name:g.name,code:g.code});
     location.hash='g-'+gid;
-  }catch(e){console.error(e);jm.textContent='No se pudo entrar. Prueba otra vez.'}
+  }catch(e){console.error(e);jm.textContent=T().errJoin}
 }
 
-/* ---------- group ---------- */
+/* ---------- grupo ---------- */
 function stopSubs(){unsubs.forEach(u=>{try{u()}catch(e){}});unsubs=[]}
 function openGroup(id){
   if(cur===id)return renderGroup();
   stopSubs();cur=id;group=null;members={};titles={};votes={};wants={};tab='ranking';showAll=false;selU=me;
-  setHeader(`<div class="bar"><button class="back" data-home aria-label="Volver">‹</button><h2>Cargando…</h2></div>`);
-  $('#app').innerHTML='<p class="empty">Cargando el grupo…</p>';
-  const to=setTimeout(()=>{if(cur===id&&!group)$('#app').innerHTML='<p class="empty">Está tardando más de lo normal. Revisa la conexión.</p>'},10000);
-  const err=e=>{clearTimeout(to);if(e&&e.code==='permission-denied'&&!group){$('#app').innerHTML='<div class="empty"><p>No perteneces a este grupo. Pide el código y únete desde el inicio.</p><button class="btn" data-home>Ir al inicio</button></div>'}else toast('Problema de conexión')};
-  unsubs.push(onSnapshot(D('groups',id),s=>{clearTimeout(to);if(!s.exists()){$('#app').innerHTML='<p class="empty">Este grupo ya no existe.</p>';return}group=s.data();renderGroup()},err));
+  setHeader(`<div class="bar"><button class="back" data-home aria-label="‹">‹</button><h2>${T().loading}</h2></div>`);
+  $('#app').innerHTML=`<p class="empty">${T().loadingGroup}</p>`;
+  const to=setTimeout(()=>{if(cur===id&&!group)$('#app').innerHTML=`<p class="empty">${T().slow}</p>`},10000);
+  const err=e=>{clearTimeout(to);if(e&&e.code==='permission-denied'&&!group){$('#app').innerHTML=`<div class="empty"><p>${T().notMemberLong}</p><button class="btn" data-home>${T().goHome}</button></div>`}else toast(T().connErr)};
+  unsubs.push(onSnapshot(D('groups',id),s=>{clearTimeout(to);if(!s.exists()){$('#app').innerHTML=`<p class="empty">${T().noGroup}</p>`;return}group=s.data();renderGroup()},err));
   const sub=(name,fn)=>unsubs.push(onSnapshot(C('groups',id,name),s=>{const o={};s.forEach(d=>{const x=d.data();if(x&&x.id)o[x.id]=x});fn(o);renderGroup()},err));
   sub('members',o=>members=o);sub('titles',o=>titles=o);sub('votes',o=>votes=o);sub('wants',o=>wants=o);
 }
 
 function filterBar(all){
-  const gs=[...new Set(all.flatMap(x=>x.m.g||[]))].sort((a,b)=>a.localeCompare(b));
+  const t=T();
+  const gs=[...new Set(all.flatMap(x=>x.m.g||[]))].sort((a,b)=>gn(a).localeCompare(gn(b)));
   const ps=[...new Set(all.flatMap(x=>x.m.prov||[]))].sort();
   if(F.g&&!gs.includes(F.g))F.g='';if(F.p&&!ps.includes(F.p))F.p='';
-  return `<div class="filters">${SEC==='libros'?'':`<div class="frow"><div class="seg">${[['','Todo'],['p','Pelis'],['s','Series']].map(([k,t])=>`<button data-fk="${k}" aria-pressed="${F.k===k}">${t}</button>`).join('')}</div>
-  ${ps.length?`<select id="fp" aria-label="Plataforma"><option value="">Todas las plataformas</option>${ps.map(p=>`<option value="${esc(p)}" ${F.p===p?'selected':''}>${esc(p)}</option>`).join('')}</select>`:''}</div>`}
-  ${gs.length?`<div class="chips"><button class="fc" data-fg="" aria-pressed="${!F.g}">Todos los géneros</button>${gs.map(g=>`<button class="fc" data-fg="${esc(g)}" aria-pressed="${F.g===g}">${esc(g)}</button>`).join('')}</div>`:''}</div>`;
+  return `<div class="filters">${SEC==='libros'?'':`<div class="frow"><div class="seg">${[['',t.all],['p',t.films],['s',t.series]].map(([k,n])=>`<button data-fk="${k}" aria-pressed="${F.k===k}">${n}</button>`).join('')}</div>
+  ${ps.length?`<select id="fp" aria-label="${esc(t.allPlat)}"><option value="">${t.allPlat}</option>${ps.map(p=>`<option value="${esc(p)}" ${F.p===p?'selected':''}>${esc(p)}</option>`).join('')}</select>`:''}</div>`}
+  ${gs.length?`<div class="chips"><button class="fc" data-fg="" aria-pressed="${!F.g}">${t.allGen}</button>${gs.map(g=>`<button class="fc" data-fg="${esc(g)}" aria-pressed="${F.g===g}">${esc(gn(g))}</button>`).join('')}</div>`:''}</div>`;
 }
 
 function renderGroup(){
   if(!group)return;
-  if(!members[me]){if(Object.keys(members).length)$('#app').innerHTML='<p class="empty">No perteneces a este grupo.</p>';return}
-  setHeader(`<div class="bar"><button class="back" data-home aria-label="Volver">‹</button><h2>${esc(group.name)}</h2><button class="code" id="cp" aria-label="Copiar invitación">${esc(group.code)}</button></div>`);
+  const t=T();
+  if(!members[me]){if(Object.keys(members).length)$('#app').innerHTML=`<p class="empty">${t.notMember}</p>`;return}
+  setHeader(`<div class="bar"><button class="back" data-home aria-label="‹">‹</button><h2>${esc(group.name)}</h2><button class="code" id="cp" aria-label="${esc(t.copied)}">${esc(group.code)}</button></div>`);
   const st=stats(),all=Object.values(st),shown=all.filter(pass);
   const ranked=shown.filter(x=>x.vs.length).sort((a,b)=>b.avg-a.avg||b.vs.length-a.vs.length);
   const mine=new Set(Object.values(votes).filter(v=>v.u===me).map(v=>v.t));
-  const myWant=new Set(Object.values(wants).filter(w=>w.u===me).map(w=>w.t));
+  const myWant=new Set(Object.values(wants).filter(w=>w.u===me&&st[w.t]&&!mine.has(w.t)).map(w=>w.t));
   const pendAll=all.filter(x=>!mine.has(x.m.id));
   if(!members[selU])selU=me;
   const cnt={};Object.values(votes).forEach(v=>{if(st[v.t])cnt[v.u]=(cnt[v.u]||0)+1});
-  const secsw=`<div class="secsw"><button data-sec="cine" aria-pressed="${SEC==='cine'}">Cine y series</button><button data-sec="libros" aria-pressed="${SEC==='libros'}">Libros</button></div>`;
-  const who=`<div class="who">${Object.values(members).sort((a,b)=>a.at-b.at).map(m=>`<button class="chip" data-u="${esc(m.id)}" aria-pressed="${tab==='personas'&&selU===m.id}">${avatar(m.id)}${esc(m.name)}${m.id===me?' (tú)':''} · ${cnt[m.id]||0}</button>`).join('')}</div>`;
-  const tabs=`<div class="tabs" role="tablist"><button role="tab" data-tab="ranking" aria-selected="${tab==='ranking'}">Ranking</button><button role="tab" data-tab="personas" aria-selected="${tab==='personas'}">Por persona</button><button role="tab" data-tab="lista" aria-selected="${tab==='lista'}">Votar${pendAll.length?` · ${pendAll.length}`:''}</button><button role="tab" data-tab="pend" aria-selected="${tab==='pend'}">Pendientes${myWant.size?` · ${myWant.size}`:''}</button></div>`;
+  const secsw=`<div class="secsw"><button data-sec="cine" aria-pressed="${SEC==='cine'}">${t.secCine}</button><button data-sec="libros" aria-pressed="${SEC==='libros'}">${t.secBooks}</button></div>`;
+  const who=`<div class="who">${Object.values(members).sort((a,b)=>a.at-b.at).map(m=>`<button class="chip" data-u="${esc(m.id)}" aria-pressed="${tab==='personas'&&selU===m.id}">${avatar(m.id)}${esc(m.name)}${m.id===me?t.you:''} · ${cnt[m.id]||0}</button>`).join('')}</div>`;
+  const tabs=`<div class="tabs" role="tablist"><button role="tab" data-tab="ranking" aria-selected="${tab==='ranking'}">${t.tRanking}</button><button role="tab" data-tab="personas" aria-selected="${tab==='personas'}">${t.tPerson}</button><button role="tab" data-tab="lista" aria-selected="${tab==='lista'}">${t.tVote}${pendAll.length?` · ${pendAll.length}`:''}</button><button role="tab" data-tab="pend" aria-selected="${tab==='pend'}">${t.tPend}${myWant.size?` · ${myWant.size}`:''}</button></div>`;
   const fb=all.length?filterBar(all):'';
-  const noMatch=`<div class="empty">Nada con estos filtros. <button class="ghost" data-clear>Quitar filtros</button></div>`;
+  const noMatch=`<div class="empty">${t.noFilter} <button class="ghost" data-clear>${t.clearF}</button></div>`;
   let body='';
   if(tab==='ranking'){
-    if(!all.some(x=>x.vs.length))body=`<div class="empty"><h3 style="font-size:26px;color:var(--ink)">Aún no hay ranking</h3><p>Añadid un título y puntuadlo. En cuanto alguien vote, aparece aquí.</p></div>`;
+    if(!all.some(x=>x.vs.length))body=`<div class="empty"><h3 style="font-size:26px;color:var(--ink)">${t.noRankH}</h3><p>${t.noRankP}</p></div>`;
     else if(!ranked.length)body=noMatch;
     else{
       const top=ranked.slice(0,3),order=top.length===3?[top[1],top[0],top[2]]:top;
-      const podium=`<div class="podium" style="grid-template-columns:repeat(${top.length},minmax(0,1fr))">${order.map(x=>`<button class="pod" data-m="${esc(x.m.id)}">${poster(x.m,'w185',`<span class="ptop"><span class="medal">${ranked.indexOf(x)+1}</span><span class="kind">${kindTxt(x.m)}</span></span>`)}<div class="sc">${fmt(x.avg)}</div><div class="mut">${x.vs.length} voto${x.vs.length>1?'s':''}</div></button>`).join('')}</div>`;
-      const what=SEC==='libros'?'':F.k==='s'?'series':F.k==='p'?'pelis':'';
+      const podium=`<div class="podium" style="grid-template-columns:repeat(${top.length},minmax(0,1fr))">${order.map(x=>`<button class="pod" data-m="${esc(x.m.id)}">${poster(x.m,'w185',`<span class="ptop"><span class="medal">${ranked.indexOf(x)+1}</span><span class="kind">${kindTxt(x.m)}</span></span>`)}<div class="sc">${fmt(x.avg)}</div><div class="mut">${t.votes(x.vs.length)}</div></button>`).join('')}</div>`;
+      const what=SEC==='libros'?'':F.k==='s'?t.series:F.k==='p'?t.films:'';
       if(F.g){
-        body=`<div class="shead"><h3>Ranking de ${esc(F.g.toLowerCase())}${what?' · '+what:''}</h3><button class="ghost" data-fg="">Ver todos los géneros</button></div>${podium}<div class="list">${ranked.slice(3).map((x,i)=>row(x,i+4)).join('')}</div>`;
+        body=`<div class="shead"><h3>${esc(t.rankOf(gn(F.g)))}${what?' · '+what:''}</h3><button class="ghost" data-fg="">${t.allGen}</button></div>${podium}<div class="list">${ranked.slice(3).map((x,i)=>row(x,i+4)).join('')}</div>`;
       }else{
         const lim=showAll?ranked.length:10;
-        const gs=[...new Set(ranked.flatMap(x=>x.m.g||[]))].map(g=>({g,l:ranked.filter(x=>(x.m.g||[]).includes(g))})).sort((a,b)=>b.l.length-a.l.length||a.g.localeCompare(b.g));
-        body=`<div class="shead"><h3>Top 10 general${what?' · '+what:''}</h3></div>${podium}<div class="list">${ranked.slice(3,lim).map((x,i)=>row(x,i+4)).join('')}</div>
-        ${ranked.length>10?`<button class="ghost" data-all style="width:100%">${showAll?'Ver solo el top 10':`Ver el ranking completo (${ranked.length})`}</button>`:''}
-        ${gs.map(({g,l})=>`<div><div class="shead"><h3>Top 5 · ${esc(g)}</h3>${l.length>5?`<button class="more" data-fg="${esc(g)}">Ver ${l.length} ›</button>`:''}</div><div class="list">${l.slice(0,5).map((x,i)=>row(x,i+1)).join('')}</div></div>`).join('')}`;
+        const gs=[...new Set(ranked.flatMap(x=>x.m.g||[]))].map(g=>({g,l:ranked.filter(x=>(x.m.g||[]).includes(g))})).sort((a,b)=>b.l.length-a.l.length||gn(a.g).localeCompare(gn(b.g)));
+        body=`<div class="shead"><h3>${t.top10}${what?' · '+what:''}</h3></div>${podium}<div class="list">${ranked.slice(3,lim).map((x,i)=>row(x,i+4)).join('')}</div>
+        ${ranked.length>10?`<button class="ghost" data-all style="width:100%">${showAll?t.only10:t.fullRank(ranked.length)}</button>`:''}
+        ${gs.map(({g,l})=>`<div><div class="shead"><h3>Top 5 · ${esc(gn(g))}</h3>${l.length>5?`<button class="more" data-fg="${esc(g)}">${t.see(l.length)}</button>`:''}</div><div class="list">${l.slice(0,5).map((x,i)=>row(x,i+1)).join('')}</div></div>`).join('')}`;
       }
       body+=groupStats(all);
     }
   }else if(tab==='personas'){
     body=personView(st);
   }else if(tab==='pend'){
-    body=pendView(st,mine,myWant);
+    body=pendView(st,mine);
   }else{
     const pend=shown.filter(x=>!mine.has(x.m.id)).sort((a,b)=>(myWant.has(b.m.id)-myWant.has(a.m.id))||b.m.at-a.m.at);
     const done=shown.filter(x=>mine.has(x.m.id)).sort((a,b)=>b.m.at-a.m.at);
-    if(!all.length)body=`<div class="empty"><h3 style="font-size:26px;color:var(--ink)">Aún no hay títulos</h3><p>Pulsa «Añadir» y busca un título.</p></div>`;
+    if(!all.length)body=`<div class="empty"><h3 style="font-size:26px;color:var(--ink)">${t.noTitlesH}</h3><p>${t.noTitlesP}</p></div>`;
     else if(!shown.length)body=noMatch;
-    else body=`${recsView(st,mine)}${pend.length?`<div class="sec">Te faltan por puntuar</div><div class="list">${pend.map(x=>row(x,0,true,myWant.has(x.m.id))).join('')}</div>`:''}${done.length?`<div class="sec">Ya puntuadas por ti</div><div class="list">${done.map(x=>row(x)).join('')}</div>`:''}`;
+    else body=`${recsView(st,mine)}${pend.length?`<div class="sec">${t.toRate}</div><div class="list">${pend.map(x=>row(x,0,true,myWant.has(x.m.id))).join('')}</div>`:''}${done.length?`<div class="sec">${t.rated}</div><div class="list">${done.map(x=>row(x)).join('')}</div>`:''}`;
   }
-  $('#app').innerHTML=secsw+who+tabs+fb+body+`<button class="fab" id="add">＋ Añadir</button>`;
+  $('#app').innerHTML=secsw+who+tabs+fb+body+`<button class="fab" id="add">${t.add}</button>`;
   if(sheetKind==='movie')renderMovie();
 }
-function pendView(st,mine,myWant){
+function pendView(st,mine){
+  const t=T();
   const ws=Object.values(wants).filter(w=>st[w.t]&&pass(st[w.t]));
   const mineL=ws.filter(w=>w.u===me&&!mine.has(w.t)).sort((a,b)=>b.at-a.at).map(w=>st[w.t]);
   const by={};ws.forEach(w=>{const v=votes[`${w.t}_${w.u}`];if(!v)(by[w.t]=by[w.t]||[]).push(w.u)});
-  const grp=Object.entries(by).map(([t,us])=>({x:st[t],us})).sort((a,b)=>b.us.length-a.us.length||b.x.m.at-a.x.m.at);
-  const item=(x,us)=>{const meta=[kindTxt(x.m),x.m.year,(x.m.prov||[])[0]].filter(Boolean).map(esc).join(' · ');
-    return `<button class="it" data-m="${esc(x.m.id)}">${mini(x.m)}<span class="tx"><b>${esc(x.m.title)}</b><span class="mut">${meta}${us?`<br>${W().wantWho}: ${us.map(u=>esc(nameOf(u))).join(', ')}`:''}${x.vs.length?`<br>Media del grupo ${fmt(x.avg)}`:''}</span></span>${us?`<span class="big">${us.length}</span>`:''}</button>`};
-  if(!ws.length)return `<div class="empty"><h3 style="font-size:26px;color:var(--ink)">Nada pendiente</h3><p>Abre cualquier título y toca «${W().want}» para guardarlo aquí.</p></div>`;
-  return `${mineL.length?`<div class="shead"><h3>Tus pendientes</h3><span class="mut">${mineL.length}</span></div><div class="list">${mineL.map(x=>item(x)).join('')}</div>`:`<p class="mut">No tienes nada pendiente. Toca «${W().want}» en cualquier título.</p>`}
+  const grp=Object.entries(by).map(([id,us])=>({x:st[id],us})).sort((a,b)=>b.us.length-a.us.length||b.x.m.at-a.x.m.at);
+  const item=(x,us)=>{const meta=[kindTxt(x.m),x.m.author,x.m.year,(x.m.prov||[])[0]].filter(Boolean).map(esc).join(' · ');
+    return `<button class="it" data-m="${esc(x.m.id)}">${mini(x.m)}<span class="tx"><b>${esc(x.m.title)}</b><span class="mut">${meta}${us?`<br>${W().wantWho}: ${us.map(u=>esc(nameOf(u))).join(', ')}`:''}${x.vs.length?`<br>${t.groupAvg(fmt(x.avg))}`:''}</span></span>${us?`<span class="big">${us.length}</span>`:''}</button>`};
+  if(!ws.length)return `<div class="empty"><h3 style="font-size:26px;color:var(--ink)">${t.nothingPendH}</h3><p>${t.nothingPendP(W().want)}</p></div>`;
+  return `${mineL.length?`<div class="shead"><h3>${t.yourPend}</h3><span class="mut">${mineL.length}</span></div><div class="list">${mineL.map(x=>item(x)).join('')}</div>`:`<p class="mut">${t.noPendYou(W().want)}</p>`}
   ${grp.length?`<div class="shead"><h3>${W().grp}</h3></div><div class="list">${grp.map(o=>item(o.x,o.us)).join('')}</div>`:''}`;
 }
 function recsView(st,mine){
+  const t=T();
   const w={};Object.keys(members).forEach(u=>{const a=affinity(u);w[u]=a===null?.5:Math.max(.05,a)});
   const list=Object.values(st).filter(x=>pass(x)&&!mine.has(x.m.id)&&x.vs.length).map(x=>{const sw=x.vs.reduce((a,v)=>a+(w[v.u]||.5),0);return{x,p:x.vs.reduce((a,v)=>a+(w[v.u]||.5)*v.s,0)/sw}}).filter(o=>o.p>=6.5).sort((a,b)=>b.p-a.p).slice(0,5);
   if(!list.length)return '';
-  return `<div class="shead"><h3>Te recomendamos</h3><span class="mut">según quien tiene gustos como los tuyos</span></div><div class="list">${list.map(o=>`<button class="it" data-m="${esc(o.x.m.id)}">${mini(o.x.m)}<span class="tx"><b>${esc(o.x.m.title)}</b><span class="mut">${[kindTxt(o.x.m),o.x.m.year].filter(Boolean).map(esc).join(' · ')} · ${o.x.vs.length} voto${o.x.vs.length>1?'s':''}</span></span><span class="big">${fmt(o.p)}</span></button>`).join('')}</div>`;
+  return `<div class="shead"><h3>${t.recsH}</h3><span class="mut">${t.recsP}</span></div><div class="list">${list.map(o=>`<button class="it" data-m="${esc(o.x.m.id)}">${mini(o.x.m)}<span class="tx"><b>${esc(o.x.m.title)}</b><span class="mut">${[kindTxt(o.x.m),o.x.m.author,o.x.m.year].filter(Boolean).map(esc).join(' · ')} · ${t.votes(o.x.vs.length)}</span></span><span class="big">${fmt(o.p)}</span></button>`).join('')}</div>`;
 }
 function personView(st){
-  const u=selU,all=Object.values(votes).filter(v=>v.u===u&&st[v.t]);
+  const t=T(),u=selU,all=Object.values(votes).filter(v=>v.u===u&&st[v.t]);
   const uv=all.filter(v=>pass(st[v.t])).sort((a,b)=>b.s-a.s||b.at-a.at);
   const avg=all.length?all.reduce((a,v)=>a+v.s,0)/all.length:0;
   const gx={};all.forEach(v=>(st[v.t].m.g||[]).forEach(g=>(gx[g]=gx[g]||[]).push(v.s)));
   const fav=Object.entries(gx).filter(([g,a])=>a.length>1).map(([g,a])=>({g,a:a.reduce((s,n)=>s+n,0)/a.length,n:a.length})).sort((a,b)=>b.a-a.a||b.n-a.n)[0];
   let aff='';
-  if(u!==me){const a=affinity(u);aff=`<span>Afinidad contigo<b>${a===null?'—':Math.round(a*100)+'%'}</b>${a===null?'faltan títulos en común':''}</span>`}
-  const head=`<div class="pcard">${avatar(u)}<div><h3>${esc(nameOf(u))}${u===me?' (tú)':''}</h3>${u===me?'<button class="ghost" id="prof" style="min-height:34px;font-size:14px;margin-top:4px">Editar perfil</button>':''}<div class="pnums"><span>Puntuadas<b>${all.length}</b></span><span>Su media<b>${all.length?fmt(avg):'—'}</b></span><span>Género favorito<b>${fav?esc(fav.g):'—'}</b></span>${aff}</div></div></div>`;
-  if(!all.length)return head+`<p class="empty">${u===me?'Aún no has puntuado nada.':'Todavía no ha puntuado nada.'}</p>`;
-  if(!uv.length)return head+`<div class="empty">Nada con estos filtros. <button class="ghost" data-clear>Quitar filtros</button></div>`;
-  return head+`<div class="shead"><h3>${u===me?'Tu top':'Top de '+esc(nameOf(u))}</h3></div><div class="list">${uv.map((v,i)=>{const x=st[v.t];return `<button class="it" data-m="${esc(x.m.id)}"><span class="pos">${i+1}</span>${mini(x.m)}<span class="tx"><b>${esc(x.m.title)}</b><span class="mut">${[kindTxt(x.m),x.m.year].filter(Boolean).map(esc).join(' · ')} · media del grupo ${fmt(x.avg)}${v.c?`<br>«${esc(v.c)}»`:''}</span></span><span class="big">${v.s}</span></button>`}).join('')}</div>`;
+  if(u!==me){const a=affinity(u);aff=`<span>${t.affinity}<b>${a===null?'—':Math.round(a*100)+'%'}</b>${a===null?t.noCommon:''}</span>`}
+  const head=`<div class="pcard">${avatar(u)}<div><h3>${esc(nameOf(u))}${u===me?t.you:''}</h3>${u===me?`<button class="ghost" id="prof" style="min-height:34px;font-size:14px;margin-top:4px">${t.editProfile}</button>`:''}<div class="pnums"><span>${t.ratedN}<b>${all.length}</b></span><span>${t.theirAvg}<b>${all.length?fmt(avg):'—'}</b></span><span>${t.favGenre}<b>${fav?esc(gn(fav.g)):'—'}</b></span>${aff}</div></div></div>`;
+  if(!all.length)return head+`<p class="empty">${u===me?t.youNone:t.theyNone}</p>`;
+  if(!uv.length)return head+`<div class="empty">${t.noFilter} <button class="ghost" data-clear>${t.clearF}</button></div>`;
+  return head+`<div class="shead"><h3>${u===me?t.yourTop:esc(t.topOf(nameOf(u)))}</h3></div><div class="list">${uv.map((v,i)=>{const x=st[v.t];return `<button class="it" data-m="${esc(x.m.id)}"><span class="pos">${i+1}</span>${mini(x.m)}<span class="tx"><b>${esc(x.m.title)}</b><span class="mut">${[kindTxt(x.m),x.m.author,x.m.year].filter(Boolean).map(esc).join(' · ')} · ${t.groupAvgL(fmt(x.avg))}${v.c?`<br>«${esc(v.c)}»`:''}</span></span><span class="big">${v.s}</span></button>`}).join('')}</div>`;
 }
 function groupStats(all){
+  const t=T();
   const pol=all.filter(x=>x.vs.length>1).map(x=>({x,lo:Math.min(...x.vs.map(v=>v.s)),hi:Math.max(...x.vs.map(v=>v.s))})).sort((a,b)=>(b.hi-b.lo)-(a.hi-a.lo))[0];
   const ids=new Set(all.map(x=>x.m.id)),per={};Object.values(votes).forEach(v=>{if(ids.has(v.t))(per[v.u]=per[v.u]||[]).push(v.s)});
   const avgs=Object.entries(per).filter(([u,a])=>a.length>1&&members[u]).map(([u,a])=>({u,a:a.reduce((s,n)=>s+n,0)/a.length})).sort((a,b)=>b.a-a.a);
   const want=all.map(x=>({x,n:wsOf(x.m.id).length})).filter(o=>o.n).sort((a,b)=>b.n-a.n)[0];
   const cards=[];
-  if(pol&&pol.hi-pol.lo>=3)cards.push(`<div class="stat"><span class="mut">${W().pol}</span><b>${esc(pol.x.m.title)}</b><span class="mut">notas de ${pol.lo} a ${pol.hi}</span></div>`);
-  if(avgs.length>1){const l=avgs[avgs.length-1];cards.push(`<div class="stat"><span class="mut">Nota más generosa</span><b>${esc(nameOf(avgs[0].u))}</b><span class="mut">media ${fmt(avgs[0].a)}</span></div>`,`<div class="stat"><span class="mut">Crítico más duro</span><b>${esc(nameOf(l.u))}</b><span class="mut">media ${fmt(l.a)}</span></div>`)}
+  if(pol&&pol.hi-pol.lo>=3)cards.push(`<div class="stat"><span class="mut">${W().pol}</span><b>${esc(pol.x.m.title)}</b><span class="mut">${t.range(pol.lo,pol.hi)}</span></div>`);
+  if(avgs.length>1){const l=avgs[avgs.length-1];cards.push(`<div class="stat"><span class="mut">${t.generous}</span><b>${esc(nameOf(avgs[0].u))}</b><span class="mut">${t.avgN(fmt(avgs[0].a))}</span></div>`,`<div class="stat"><span class="mut">${t.harsh}</span><b>${esc(nameOf(l.u))}</b><span class="mut">${t.avgN(fmt(l.a))}</span></div>`)}
   if(want)cards.push(`<div class="stat"><span class="mut">${W().most}</span><b>${esc(want.x.m.title)}</b><span class="mut">${W().wantN(want.n)}</span></div>`);
-  return cards.length?`<div class="sec">Datos del grupo</div><div class="stats">${cards.join('')}</div>`:'';
+  return cards.length?`<div class="sec">${t.statsH}</div><div class="stats">${cards.join('')}</div>`:'';
 }
 function row(x,pos,todo,iWant){
-  const my=vsOf(x.m.id).find(v=>v.u===me),w=wsOf(x.m.id).length;
+  const t=T(),my=vsOf(x.m.id).find(v=>v.u===me),w=wsOf(x.m.id).length;
   const meta=[kindTxt(x.m),x.m.author,x.m.year,(x.m.prov||[])[0]].filter(Boolean).map(esc).join(' · ');
-  const sub=[x.vs.length?x.vs.length+' voto'+(x.vs.length>1?'s':''):'sin votos',my?'tu nota '+my.s:'',w?W().wantN(w):''].filter(Boolean).join(' · ');
-  return `<button class="it${todo?' todo':''}" data-m="${esc(x.m.id)}">${pos?`<span class="pos">${pos}</span>`:''}${mini(x.m)}<span class="tx"><b>${esc(x.m.title)}</b><span class="mut">${iWant?'<span class="tag">En tu lista</span>':''}${meta}<br>${esc(sub)}</span></span>${x.vs.length?`<span class="big">${fmt(x.avg)}</span>`:`<span class="mut">${todo?'Puntuar ›':''}</span>`}</button>`;
+  const sub=[x.vs.length?t.votes(x.vs.length):t.noVotes,my?t.yourScore(my.s):'',w?W().wantN(w):''].filter(Boolean).join(' · ');
+  return `<button class="it${todo?' todo':''}" data-m="${esc(x.m.id)}">${pos?`<span class="pos">${pos}</span>`:''}${mini(x.m)}<span class="tx"><b>${esc(x.m.title)}</b><span class="mut">${iWant?`<span class="tag">${t.inList}</span>`:''}${meta}<br>${esc(sub)}</span></span>${x.vs.length?`<span class="big">${fmt(x.avg)}</span>`:`<span class="mut">${todo?t.rate:''}</span>`}</button>`;
 }
 
-/* ---------- sheets ---------- */
+/* ---------- hojas ---------- */
 function openSheet(k){sheetKind=k;$('#sheet').classList.add('on');document.body.style.overflow='hidden'}
 function closeSheet(){sheetKind=null;openId=null;$('#sheet').classList.remove('on');document.body.style.overflow=''}
 let found=[],qTimer=null,qSeq=0;
 function addSheet(){
+  const t=T(),bk=SEC==='libros';
   openSheet('add');
-  const bk=SEC==='libros';
   $('#panel').innerHTML=`<div class="grab"></div><h3>${W().add}</h3>
   <form id="fAdd" style="display:grid;gap:10px;margin-top:10px" autocomplete="off">
-    <input id="mt" type="search" placeholder="${bk?'Título o autor…':'Busca un título…'}" maxlength="80" enterkeyhint="search">
-    <div class="mut" id="sh">${bk?'Escribe para buscar':'Tendencias de la semana'}</div>
-    <div class="sug" id="sug">${bk?'':'<p class="mut">Cargando…</p>'}</div>
-    <button type="button" class="ghost" id="manual">¿No aparece? Añadir a mano</button>
-    <button type="button" class="ghost" data-close>Cerrar</button>
+    <input id="mt" type="search" placeholder="${esc(bk?t.phBook:t.phTitle)}" maxlength="80" enterkeyhint="search">
+    <div class="mut" id="sh">${bk?t.typeToSearch:t.trending}</div>
+    <div class="sug" id="sug">${bk?'':`<p class="mut">${t.loading}</p>`}</div>
+    <button type="button" class="ghost" id="manual">${t.manualQ}</button>
+    <button type="button" class="ghost" data-close>${t.close}</button>
   </form>`;
   if(!bk)search('');
   setTimeout(()=>{if(bk)$('#mt')?.focus()},60);
 }
 async function search(q){
-  const seq=++qSeq,el=$('#sug');if(!el)return;
+  const t=T(),seq=++qSeq,el=$('#sug');if(!el)return;
   if(SEC==='libros'){
-    if(!q.trim()){el.innerHTML='';$('#sh').textContent='Escribe para buscar';return}
-    $('#sh').textContent='Buscando…';
-    try{const r=await searchBooks(q.trim());if(seq!==qSeq||!$('#sug'))return;found=r;$('#sh').textContent='Resultados';
-      el.innerHTML=found.length?found.map((t,i)=>`<button type="button" data-fi="${i}">${mini(t)}<span style="flex:1"><b>${esc(t.title)}</b><br><span class="mut">${[t.author,t.year].filter(Boolean).map(esc).join(' · ')}${titles[t.id]?' · ya está en el grupo':''}</span></span></button>`).join(''):'<p class="mut">Sin resultados. Prueba con otro título o autor, o añádelo a mano.</p>'}
-    catch(e){if(seq===qSeq&&$('#sug')){$('#sh').textContent='';$('#sug').innerHTML='<p class="mut">No se pudo buscar ahora mismo. Prueba en un rato o añádelo a mano.</p>'}}
+    if(!q.trim()){el.innerHTML='';$('#sh').textContent=t.typeToSearch;return}
+    $('#sh').textContent=t.searching;
+    try{const r=await searchBooks(q.trim());if(seq!==qSeq||!$('#sug'))return;found=r;$('#sh').textContent=t.results;
+      el.innerHTML=found.length?found.map((b,i)=>`<button type="button" data-fi="${i}">${mini(b)}<span style="flex:1"><b>${esc(b.title)}</b><br><span class="mut">${[b.author,b.year].filter(Boolean).map(esc).join(' · ')}${titles[b.id]?t.already:''}</span></span></button>`).join(''):`<p class="mut">${t.noResBook}</p>`}
+    catch(e){if(seq===qSeq&&$('#sug')){$('#sh').textContent='';$('#sug').innerHTML=`<p class="mut">${t.errSearchBook}</p>`}}
     return;
   }
   try{
     const d=q.trim()?await tm('/search/multi',{query:q.trim(),include_adult:'false'}):await tm('/trending/all/week');
     if(seq!==qSeq||!$('#sug'))return;
     found=d.results.filter(r=>r.media_type==='movie'||r.media_type==='tv').slice(0,10).map(toItem);
-    $('#sh').textContent=q.trim()?'Resultados':'Tendencias de la semana';
-    el.innerHTML=found.length?found.map((t,i)=>`<button type="button" data-fi="${i}">${mini(t)}<span style="flex:1"><b>${esc(t.title)}</b><br><span class="mut">${kindTxt(t)}${t.year?' · '+esc(t.year):''}${t.g.length?' · '+esc(t.g.slice(0,3).join(', ')):''}${titles[t.id]?' · ya está en el grupo':''}</span></span></button>`).join(''):'<p class="mut">Sin resultados. Prueba con otro título o añádela a mano.</p>';
-  }catch(e){if(seq===qSeq&&$('#sug'))$('#sug').innerHTML='<p class="mut">No se pudo buscar. Revisa la conexión o añádela a mano.</p>'}
+    $('#sh').textContent=q.trim()?t.results:t.trending;
+    el.innerHTML=found.length?found.map((x,i)=>`<button type="button" data-fi="${i}">${mini(x)}<span style="flex:1"><b>${esc(x.title)}</b><br><span class="mut">${kindTxt(x)}${x.year?' · '+esc(x.year):''}${x.g.length?' · '+esc(x.g.slice(0,3).map(gn).join(', ')):''}${titles[x.id]?t.already:''}</span></span></button>`).join(''):`<p class="mut">${t.noResFilm}</p>`;
+  }catch(e){if(seq===qSeq&&$('#sug'))$('#sug').innerHTML=`<p class="mut">${t.errSearch}</p>`}
 }
-async function addTitle(t){
-  if(titles[t.id]){openId=t.id;openSheet('movie');renderMovie();toast('Ya estaba en el grupo');return}
-  const doc0={...t,prov:[],by:me,at:Date.now()};
-  if(t.kind!=='b'){try{const p=await providers(t);if(p){doc0.prov=p.flat.map(x=>x.n);live[t.id]=p}}catch(e){}}
-  try{await setDoc(D('groups',cur,'titles',t.id),doc0);tab='lista';openId=t.id;openSheet('movie');renderMovie();renderGroup()}catch(e){console.error(e);toast('No se pudo añadir')}
+async function addTitle(x){
+  if(titles[x.id]){openId=x.id;openSheet('movie');renderMovie();toast(T().alreadyT);return}
+  const doc0={...x,prov:[],by:me,at:Date.now()};
+  if(x.kind!=='b'){try{const p=await providers(x);if(p){doc0.prov=p.flat.map(y=>y.n);live[x.id]=p}}catch(e){}}
+  try{await setDoc(D('groups',cur,'titles',x.id),doc0);tab='lista';openId=x.id;openSheet('movie');renderMovie();renderGroup()}catch(e){console.error(e);toast(T().errAdd)}
 }
 function manualSheet(){
-  $('#panel').innerHTML=`<div class="grab"></div><h3>Añadir a mano</h3>
+  const t=T();
+  $('#panel').innerHTML=`<div class="grab"></div><h3>${t.manualH}</h3>
   <form id="fMan" style="display:grid;gap:10px;margin-top:10px" autocomplete="off">
-    <input id="xt" placeholder="Título" maxlength="80" required value="${esc(($('#mt')||{}).value||'')}">
-    ${SEC==='libros'?'<input id="xa" placeholder="Autor (opcional)" maxlength="60">':''}
-    <div class="frow">${SEC==='libros'?'':'<div class="seg" id="xk"><button type="button" data-xk="p" aria-pressed="true">Peli</button><button type="button" data-xk="s" aria-pressed="false">Serie</button></div>'}<input id="xy" placeholder="Año" inputmode="numeric" maxlength="4" style="width:100px;flex:none"></div>
-    <button class="btn">Añadir</button><button type="button" class="ghost" data-close>Cancelar</button>
+    <input id="xt" placeholder="${esc(t.title)}" maxlength="80" required value="${esc(($('#mt')||{}).value||'')}">
+    ${SEC==='libros'?`<input id="xa" placeholder="${esc(t.authorOpt)}" maxlength="60">`:''}
+    <div class="frow">${SEC==='libros'?'':`<div class="seg" id="xk"><button type="button" data-xk="p" aria-pressed="true">${t.kFilm}</button><button type="button" data-xk="s" aria-pressed="false">${t.kSeries}</button></div>`}<input id="xy" placeholder="${esc(t.year)}" inputmode="numeric" maxlength="4" style="width:100px;flex:none"></div>
+    <button class="btn">${t.addBtn}</button><button type="button" class="ghost" data-close>${t.cancel}</button>
   </form>`;
 }
 async function renderMovie(){
-  const m=titles[openId];if(!m){closeSheet();return}
+  const t=T(),m=titles[openId];if(!m){closeSheet();return}
   const a=document.activeElement;if(a&&$('#panel').contains(a)&&a.tagName==='INPUT')return;
   const vs=vsOf(m.id).sort((a,b)=>b.s-a.s),ws=wsOf(m.id);
   const my=vs.find(v=>v.u===me),iWant=ws.some(w=>w.u===me),avg=vs.length?vs.reduce((a,v)=>a+v.s,0)/vs.length:0;
   const canDel=m.by===me&&!vs.some(v=>v.u!==me);
-  const p=live[m.id];
+  const bk=m.kind==='b',wd=bk?t.wb:t.wc,p=live[m.id];
   const pv=x=>`<span class="prov">${okPath(x.l)?`<img src="${IMG}w92${x.l}" alt="">`:''}${esc(x.n)}</span>`;
-  const bk=m.kind==='b';
-  const where=bk?`${m.link?`<a href="${esc(m.link)}" target="_blank" rel="noopener">Ver en Google Books ↗</a>`:''}<div class="lbl" style="margin-top:8px">Géneros</div><div class="gpick">${BG.map(g=>`<button class="fc" data-bg="${esc(g)}" aria-pressed="${(m.g||[]).includes(g)}">${esc(g)}</button>`).join('')}</div>`:!m.tmdb?'<p class="mut">Añadida a mano: sin datos de plataformas.</p>':!p?'<p class="mut">Buscando dónde verla…</p>':
-    `${p.flat.length?`<div class="provs">${p.flat.map(pv).join('')}</div>`:'<p class="mut">No está incluida en ninguna plataforma de suscripción en España ahora mismo.</p>'}
-     ${p.rent.length?`<div class="mut">Alquiler o compra:</div><div class="provs">${p.rent.slice(0,6).map(pv).join('')}</div>`:''}
-     ${p.link&&p.link.startsWith('https://')?`<a href="${esc(p.link)}" target="_blank" rel="noopener">Ver todas las opciones ↗</a>`:''}`;
+  const where=bk?`${m.link?`<a href="${esc(m.link)}" target="_blank" rel="noopener">${t.gbooks}</a>`:''}<div class="lbl" style="margin-top:8px">${t.genres}</div><div class="gpick">${BG.map(g=>`<button class="fc" data-bg="${esc(g)}" aria-pressed="${(m.g||[]).includes(g)}">${esc(gn(g))}</button>`).join('')}</div>`
+    :!m.tmdb?`<p class="mut">${t.manualNoProv}</p>`:!p?`<p class="mut">${t.findingProv}</p>`:
+    `${p.flat.length?`<div class="provs">${p.flat.map(pv).join('')}</div>`:`<p class="mut">${t.noProv}</p>`}
+     ${p.rent.length?`<div class="mut">${t.rentBuy}</div><div class="provs">${p.rent.slice(0,6).map(pv).join('')}</div>`:''}
+     ${p.link&&p.link.startsWith('https://')?`<a href="${esc(p.link)}" target="_blank" rel="noopener">${t.allOpts}</a>`:''}`;
   $('#panel').innerHTML=`<div class="grab"></div>
   <div class="mhead">${poster(m,'w342',`<span class="ptop"><span></span><span class="kind">${kindTxt(m)}</span></span>`)}
-  <div><h3>${esc(m.title)}</h3><div class="mut">${[kindTxt(m),m.author,m.year].filter(Boolean).map(esc).join(' · ')} · ${W().by} ${esc(nameOf(m.by))}</div>
-  ${(m.g||[]).length?`<div style="margin-top:4px">${m.g.map(g=>`<span class="tag">${esc(g)}</span>`).join('')}</div>`:''}
-  ${vs.length?`<div class="big" style="font-size:40px">${fmt(avg)}</div><div class="mut">media de ${vs.length} voto${vs.length>1?'s':''}</div>`:`<p class="mut">${W().none}</p>`}</div></div>
+  <div><h3>${esc(m.title)}</h3><div class="mut">${[kindTxt(m),m.author,m.year].filter(Boolean).map(esc).join(' · ')} · ${wd.by} ${esc(nameOf(m.by))}</div>
+  ${(m.g||[]).length?`<div style="margin-top:4px">${m.g.map(g=>`<span class="tag">${esc(gn(g))}</span>`).join('')}</div>`:''}
+  ${vs.length?`<div class="big" style="font-size:40px">${fmt(avg)}</div><div class="mut">${t.avgOf(t.votes(vs.length))}</div>`:`<p class="mut">${wd.none}</p>`}</div></div>
   ${m.ov?`<p class="ov">${esc(m.ov)}</p>`:''}
-  <div class="sec" style="margin-top:6px">${bk?'Más información':'Dónde verla en España'}</div>${where}
-  <div class="sec">${my?'Tu nota':W().seen}</div>
+  <div class="sec" style="margin-top:6px">${bk?t.moreInfo:t.whereES}</div>${where}
+  <div class="sec">${my?t.yourNote:wd.seen}</div>
   <div class="scores">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button data-s="${n}" aria-pressed="${!!my&&my.s===n}">${n}</button>`).join('')}</div>
-  ${my?`<div class="row"><input id="cm" placeholder="Comentario (opcional)" maxlength="140" value="${esc(my.c||'')}"><button class="ghost" data-cm>Guardar</button></div><button class="ghost" data-unvote style="width:100%;margin-top:8px">Quitar mi nota</button>`
-     :`<button class="ghost" data-want style="width:100%">${iWant?'✓ En tu lista de pendientes':'＋ '+W().want}</button>`}
-  ${vs.length?`<div class="sec">Notas del grupo</div>${vs.map(v=>`<div class="vrow">${avatar(v.u)}<span class="vn">${esc(nameOf(v.u))}${v.u===me?' (tú)':''}${v.c?`<i>«${esc(v.c)}»</i>`:''}</span><b>${v.s}</b></div>`).join('')}`:''}
-  ${ws.length?`<p class="mut" style="margin-top:12px">${W().wantWho}: ${ws.map(w=>esc(nameOf(w.u))).join(', ')}</p>`:''}
-  <div class="row" style="margin-top:16px">${canDel?`<button class="ghost" data-del style="flex:1">Borrar</button>`:''}<button class="btn" data-close style="flex:1">Listo</button></div>`;
+  ${my?`<div class="row"><input id="cm" placeholder="${esc(t.commentPh)}" maxlength="140" value="${esc(my.c||'')}"><button class="ghost" data-cm>${t.save}</button></div><button class="ghost" data-unvote style="width:100%;margin-top:8px">${t.unvote}</button>`
+     :`<button class="ghost" data-want style="width:100%">${iWant?t.onList:'＋ '+wd.want}</button>`}
+  ${vs.length?`<div class="sec">${t.groupNotes}</div>${vs.map(v=>`<div class="vrow">${avatar(v.u)}<span class="vn">${esc(nameOf(v.u))}${v.u===me?t.you:''}${v.c?`<i>«${esc(v.c)}»</i>`:''}</span><b>${v.s}</b></div>`).join('')}`:''}
+  ${ws.length?`<p class="mut" style="margin-top:12px">${wd.wantWho}: ${ws.map(w=>esc(nameOf(w.u))).join(', ')}</p>`:''}
+  <div class="row" style="margin-top:16px">${canDel?`<button class="ghost" data-del style="flex:1">${t.del}</button>`:''}<button class="btn" data-close style="flex:1">${t.done}</button></div>`;
   if(m.tmdb&&!p&&!live['_'+m.id]){
     live['_'+m.id]=1;
     try{const r=await providers(m);live[m.id]=r;const names=r.flat.map(x=>x.n);
@@ -579,52 +679,56 @@ async function renderMovie(){
   }
 }
 
-/* ---------- events ---------- */
+/* ---------- eventos ---------- */
 document.addEventListener('click',async e=>{
   if(e.target.id==='sheet'){closeSheet();return}
-  const t=e.target.closest('button');if(!t)return;
-  if(t.dataset.g){location.hash='g-'+t.dataset.g;return}
-  if(t.hasAttribute('data-home')){location.hash='';return}
-  if(t.dataset.tab){tab=t.dataset.tab;renderGroup();scrollTo(0,0);return}
-  if(t.dataset.sec){SEC=t.dataset.sec;try{localStorage.setItem('cine_sec',SEC)}catch(err){}showAll=false;renderGroup();return}
-  if(t.dataset.bg){const m=titles[openId];if(!m)return;const g=t.dataset.bg,cur0=m.g||[],ng=cur0.includes(g)?cur0.filter(x=>x!==g):[...cur0,g];t.setAttribute('aria-pressed',ng.includes(g));setDoc(D('groups',cur,'titles',m.id),{g:ng},{merge:true}).catch(()=>toast('No se pudo guardar'));return}
-  if(t.dataset.u){selU=t.dataset.u;tab='personas';renderGroup();return}
-  if(t.dataset.fk!==undefined){F.k=t.dataset.fk;saveF();renderGroup();return}
-  if(t.dataset.fg!==undefined){const jump=t.classList.contains('more');F.g=t.dataset.fg;saveF();renderGroup();if(jump)$('.filters')?.scrollIntoView({block:'start'});return}
-  if(t.hasAttribute('data-all')){showAll=!showAll;renderGroup();return}
-  if(t.hasAttribute('data-clear')){F={k:'',g:'',p:''};saveF();renderGroup();return}
-  if(t.dataset.m){openId=t.dataset.m;openSheet('movie');renderMovie();return}
-  if(t.hasAttribute('data-close')){closeSheet();return}
-  if(t.id==='add'){addSheet();return}
-  if(t.id==='manual'){manualSheet();return}
-  if(t.dataset.xk){document.querySelectorAll('[data-xk]').forEach(b=>b.setAttribute('aria-pressed',b===t));return}
-  if(t.dataset.fi){const it=found[+t.dataset.fi];if(it){t.disabled=true;addTitle(it)}return}
-  if(t.id==='prof'){profileSheet();return}
-  if(t.dataset.ae!==undefined){draftAv.e=t.dataset.ae;draftAv.p='';paintProf();return}
-  if(t.dataset.ac){draftAv.c=t.dataset.ac;paintProf();return}
-  if(t.id==='nophoto'){draftAv.p='';paintProf();return}
-  if(t.id==='cp'){const txt=`Únete a mi grupo «${group.name}» en Cineclub: ${location.origin+location.pathname} · código ${group.code}`;try{await navigator.clipboard.writeText(txt);toast('Invitación copiada')}catch(err){toast('Código: '+group.code)}return}
-  if(t.dataset.s){
-    const n=+t.dataset.s,id=`${openId}_${me}`,old=votes[id];
-    try{await setDoc(D('groups',cur,'votes',id),{id,t:openId,u:me,s:n,c:(old&&old.c)||'',at:Date.now()});toast('Nota guardada: '+n);
-      if(wants[id])deleteDoc(D('groups',cur,'wants',id)).catch(()=>{})}catch(err){console.error(err);toast('No se pudo guardar')}
+  const b=e.target.closest('button');if(!b)return;
+  const t=T();
+  if(b.dataset.lang){setLang(b.dataset.lang);return}
+  if(b.dataset.g){location.hash='g-'+b.dataset.g;return}
+  if(b.hasAttribute('data-home')){location.hash='';return}
+  if(b.dataset.tab){tab=b.dataset.tab;renderGroup();scrollTo(0,0);return}
+  if(b.dataset.sec){SEC=b.dataset.sec;try{localStorage.setItem('cine_sec',SEC)}catch(err){}showAll=false;renderGroup();return}
+  if(b.dataset.bg){const m=titles[openId];if(!m)return;const g=b.dataset.bg,c0=m.g||[],ng=c0.includes(g)?c0.filter(x=>x!==g):[...c0,g];b.setAttribute('aria-pressed',ng.includes(g));setDoc(D('groups',cur,'titles',m.id),{g:ng},{merge:true}).catch(()=>toast(t.errSave));return}
+  if(b.dataset.u){selU=b.dataset.u;tab='personas';renderGroup();return}
+  if(b.dataset.fk!==undefined){F.k=b.dataset.fk;saveF();renderGroup();return}
+  if(b.dataset.fg!==undefined){const jump=b.classList.contains('more');F.g=b.dataset.fg;saveF();renderGroup();if(jump)$('.filters')?.scrollIntoView({block:'start'});return}
+  if(b.hasAttribute('data-all')){showAll=!showAll;renderGroup();return}
+  if(b.hasAttribute('data-clear')){F={k:'',g:'',p:''};saveF();renderGroup();return}
+  if(b.dataset.m){openId=b.dataset.m;openSheet('movie');renderMovie();return}
+  if(b.hasAttribute('data-close')){closeSheet();return}
+  if(b.id==='add'){addSheet();return}
+  if(b.id==='manual'){manualSheet();return}
+  if(b.dataset.xk){document.querySelectorAll('[data-xk]').forEach(x=>x.setAttribute('aria-pressed',x===b));return}
+  if(b.dataset.fi){const it=found[+b.dataset.fi];if(it){b.disabled=true;addTitle(it)}return}
+  if(b.id==='prof'){profileSheet();return}
+  if(b.dataset.ae!==undefined){draftAv.e=b.dataset.ae;draftAv.p='';paintProf();return}
+  if(b.dataset.ac){draftAv.c=b.dataset.ac;paintProf();return}
+  if(b.id==='nophoto'){draftAv.p='';paintProf();return}
+  if(b.id==='cp'){const txt=t.invite(group.name,location.origin+location.pathname,group.code);try{await navigator.clipboard.writeText(txt);toast(t.copied)}catch(err){toast(t.codeT(group.code))}return}
+  if(b.dataset.s){
+    const n=+b.dataset.s,id=`${openId}_${me}`,old=votes[id];
+    try{await setDoc(D('groups',cur,'votes',id),{id,t:openId,u:me,s:n,c:(old&&old.c)||'',at:Date.now()});toast(t.scoreSaved(n));
+      if(wants[id])deleteDoc(D('groups',cur,'wants',id)).catch(()=>{})}catch(err){console.error(err);toast(t.errSave)}
     return;
   }
-  if(t.hasAttribute('data-cm')){const id=`${openId}_${me}`,old=votes[id];if(!old)return;const c=$('#cm').value.trim();try{await setDoc(D('groups',cur,'votes',id),{...old,c});t.blur();$('#cm').blur();toast('Comentario guardado');renderMovie()}catch(err){toast('No se pudo guardar')}return}
-  if(t.hasAttribute('data-want')){const id=`${openId}_${me}`;try{if(wants[id])await deleteDoc(D('groups',cur,'wants',id));else await setDoc(D('groups',cur,'wants',id),{id,t:openId,u:me,at:Date.now()})}catch(err){toast('No se pudo guardar')}return}
-  if(t.hasAttribute('data-unvote')){try{await deleteDoc(D('groups',cur,'votes',`${openId}_${me}`))}catch(err){toast('No se pudo quitar')}return}
-  if(t.hasAttribute('data-del')){
-    if(t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='¿Seguro? Pulsa otra vez';return}
+  if(b.hasAttribute('data-cm')){const id=`${openId}_${me}`,old=votes[id];if(!old)return;const c=$('#cm').value.trim();try{await setDoc(D('groups',cur,'votes',id),{...old,c});b.blur();$('#cm').blur();toast(t.cmSaved);renderMovie()}catch(err){toast(t.errSave)}return}
+  if(b.hasAttribute('data-want')){const id=`${openId}_${me}`;try{if(wants[id])await deleteDoc(D('groups',cur,'wants',id));else await setDoc(D('groups',cur,'wants',id),{id,t:openId,u:me,at:Date.now()})}catch(err){toast(t.errSave)}return}
+  if(b.hasAttribute('data-unvote')){try{await deleteDoc(D('groups',cur,'votes',`${openId}_${me}`))}catch(err){toast(t.errRemove)}return}
+  if(b.hasAttribute('data-del')){
+    if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent=t.sure;return}
     const id=openId;closeSheet();
-    try{await deleteDoc(D('groups',cur,'votes',`${id}_${me}`)).catch(()=>{});await deleteDoc(D('groups',cur,'wants',`${id}_${me}`)).catch(()=>{});await deleteDoc(D('groups',cur,'titles',id));toast('Borrada')}catch(err){toast('No se pudo borrar')}
+    try{await deleteDoc(D('groups',cur,'votes',`${id}_${me}`)).catch(()=>{});await deleteDoc(D('groups',cur,'wants',`${id}_${me}`)).catch(()=>{});await deleteDoc(D('groups',cur,'titles',id));toast(t.deleted)}catch(err){toast(t.errDel)}
   }
 });
-document.addEventListener('input',e=>{if(e.target.id==='mt'){clearTimeout(qTimer);const v=e.target.value;qTimer=setTimeout(()=>search(v),350)}});
+document.addEventListener('input',e=>{
+  if(e.target.id==='mt'){clearTimeout(qTimer);const v=e.target.value;qTimer=setTimeout(()=>search(v),350)}
+  if(e.target.id==='pn'&&draftAv)paintProf();
+});
 document.addEventListener('change',async e=>{
   if(e.target.id==='fp'){F.p=e.target.value;saveF();renderGroup()}
-  if(e.target.id==='pf'&&e.target.files[0]){try{draftAv.p=await photoToData(e.target.files[0]);paintProf()}catch(err){toast('No se pudo leer la foto')}}
+  if(e.target.id==='pf'&&e.target.files[0]){try{draftAv.p=await photoToData(e.target.files[0]);paintProf()}catch(err){toast(T().errPhoto)}}
 });
-document.addEventListener('input',e=>{if(e.target.id==='pn'&&draftAv)paintProf()});
 document.addEventListener('submit',async e=>{
   e.preventDefault();const f=e.target;
   if(f.id==='fProf'){saveProfile();return}
@@ -635,7 +739,7 @@ document.addEventListener('submit',async e=>{
     const title=$('#xt').value.trim();if(!title)return;
     const kind=SEC==='libros'?'b':$('[data-xk="s"]').getAttribute('aria-pressed')==='true'?'s':'p';
     const id='x'+rid();
-    try{await setDoc(D('groups',cur,'titles',id),{id,tmdb:0,kind,title,year:$('#xy').value.replace(/\D/g,''),poster:'',g:[],ov:'',prov:[],author:($('#xa')||{}).value?.trim()||'',by:me,at:Date.now()});tab='lista';openId=id;openSheet('movie');renderMovie();renderGroup()}catch(err){toast('No se pudo añadir')}
+    try{await setDoc(D('groups',cur,'titles',id),{id,tmdb:0,kind,title,year:$('#xy').value.replace(/\D/g,''),poster:'',g:[],ov:'',prov:[],author:(($('#xa')||{}).value||'').trim(),by:me,at:Date.now()});tab='lista';openId=id;openSheet('movie');renderMovie();renderGroup()}catch(err){toast(T().errAdd)}
   }
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheetKind)closeSheet()});
@@ -648,10 +752,12 @@ function route(){
 }
 addEventListener('hashchange',route);
 
+applyStatic();
+heroHeader(T().loading);
 loadGenres();
 let groupsUnsub=null,authErr=false;
 onAuthStateChanged(auth,u=>{
-  if(!u){signInAnonymously(auth).catch(e=>{console.error(e);authErr=true;heroHeader('No se pudo iniciar sesión ('+(e&&e.code||'error')+'). Revisa la conexión y vuelve a abrir la app.')});return}
+  if(!u){signInAnonymously(auth).catch(e=>{console.error(e);authErr=true;heroHeader(T().authErr(e&&e.code||'error'))});return}
   me=u.uid;
   if(groupsUnsub)groupsUnsub();
   groupsUnsub=onSnapshot(C('users',me,'groups'),s=>{
@@ -659,7 +765,8 @@ onAuthStateChanged(auth,u=>{
     if(!ready){ready=true;route()}else if(!cur)renderHome();
   },e=>{console.error(e);if(!ready){ready=true;route()}});
 });
-setTimeout(()=>{if(!ready&&!authErr)heroHeader('Está tardando en conectar… revisa la conexión.')},10000);
+setTimeout(()=>{if(!ready&&!authErr)heroHeader(T().slowConn)},10000);
+
 </script>
 </body>
 </html>
