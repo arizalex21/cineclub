@@ -891,7 +891,7 @@ document.addEventListener('touchstart',e=>{if(e.target.closest('#intro.on'))intr
 document.addEventListener('touchend',e=>{if(introX==null)return;const dx=e.changedTouches[0].clientX-introX;introX=null;if(Math.abs(dx)<50)return;introI=Math.max(0,Math.min(T().intro.length-1,introI+(dx<0?1:-1)));paintIntro()},{passive:true});
 try{if(!localStorage.getItem('cine_intro'))showIntro()}catch(e){}
 /* ---------- actualización automática ---------- */
-const APP_V='202612131034';
+const APP_V='202612131039';
 async function checkUpdate(){
   try{const r=await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'});if(!r.ok)return;const txt=await r.text();const m=txt.match(/const APP_V='(\d+)'/);
     if(m&&m[1]!==APP_V){const k='cine_upd_'+m[1];let tried=false;try{tried=sessionStorage.getItem(k)}catch(e){}if(tried)return;try{sessionStorage.setItem(k,'1')}catch(e){}
@@ -908,7 +908,7 @@ onAuthStateChanged(auth,u=>{
   startLive();
   if(groupsUnsub)groupsUnsub();
   groupsUnsub=onSnapshot(C('users',me,'groups'),s=>{
-    groups=[];s.forEach(d=>{const g=d.data();if(g&&g.id)groups.push(g)});
+    groups=[];s.forEach(d=>{const g=d.data();if(g&&g.id)groups.push(g)});groups.forEach(g=>markGroup(g.id));setTimeout(loadLive,1500);
     if(!ready){ready=true;route()}else if(!cur)renderHome();
   },e=>{console.error(e);if(!ready){ready=true;route()}});
 });
