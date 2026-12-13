@@ -171,6 +171,7 @@ footer{max-width:720px;margin:40px auto 0;padding:0 16px;font-size:12px;color:va
 .provs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
 .prov{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:1.5px solid var(--line);border-radius:99px;padding:4px 12px 4px 4px;font-size:14px;font-weight:500}
 .prov img{width:26px;height:26px;border-radius:7px}
+.helpq{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:14px;width:42px;height:42px;min-height:42px;border-radius:50%;border:2px solid #ffd86b;background:#3a0410aa;color:#ffd86b;font-size:22px;font-weight:700;display:grid;place-items:center;z-index:2}
 .intro{position:fixed;inset:0;z-index:50;display:none;flex-direction:column;justify-content:space-between;color:#fff;padding:calc(16px + env(safe-area-inset-top,0px)) 20px calc(24px + env(safe-area-inset-bottom,0px));background:repeating-linear-gradient(90deg,#7a0c1f 0 22px,#5c0816 22px 34px,#8d1226 34px 48px)}
 .intro.on{display:flex}
 .intro::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,#0000 0,#0000 30%,#1a0207cc 100%);pointer-events:none}
@@ -486,14 +487,13 @@ function startLive(){
 }
 function renderHome(){
   const t=T();
-  heroHeader(t.heroSub);
+  heroHeader(t.heroSub);$('#top').insertAdjacentHTML('beforeend',`<button class="helpq" data-intro aria-label="${esc(t.howWorks)}">?</button>`);
   const tip=!standalone()?`<div class="install"><b>${t.installB}</b> ${isIOS()?t.installIOS:t.installOther}${t.installAfter}</div>`:'';
   $('#app').innerHTML=`<div class="home"><div class="live" id="live">${liveHtml()}</div>${langPick()}${tip}
     ${groups.length?`<div><div class="sec">${t.yourGroups}</div><div class="glist">${groups.map(g=>`<button data-g="${esc(g.id)}"><span class="mini" style="background:${grad(g.name)}">${ini(g.name)}</span><span class="disp">${esc(g.name)}</span><span class="mut">›</span></button>`).join('')}</div></div>`:''}
     ${!myName?`<div class="ticket"><h3>${t.whatName}</h3><input id="nm" placeholder="${esc(t.namePh)}" maxlength="24" autocomplete="nickname"></div>`:''}
     <form class="ticket" id="fNew"><h3>${t.createGroup}</h3><div class="row"><input id="gn" placeholder="${esc(t.groupPh)}" maxlength="32" required><button class="btn">${t.create}</button></div></form>
     <form class="ticket" id="fJoin"><h3>${t.joinCode}</h3><div class="row"><input id="gc" placeholder="${esc(t.codePh)}" maxlength="6" autocapitalize="characters" style="text-transform:uppercase;letter-spacing:.15em" required><button class="btn">${t.enter}</button></div><span class="mut" id="jm"></span></form>
-    <button class="ghost" data-intro style="justify-self:center;min-height:40px">${t.howWorks}</button>
     ${myName?`<button class="ticket profc" id="prof">${avHtml(myAv,myName,me)}<span style="flex:1;text-align:start"><span class="mut">${t.yourProfile}</span><b class="disp" style="display:block;font-size:24px">${esc(myName)}</b></span><span class="mut">${t.edit}</span></button>`:''}
   </div>`;
 }
