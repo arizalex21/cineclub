@@ -473,7 +473,7 @@ async function adminSheet(){
   $('#panel').innerHTML=`<div class="grab"></div><h3>${t.adminH}</h3><p class="empty">${t.loading}</p>`;
   let list=[],err=false;
   try{const gs=await getDocs(C('groups'));const arr=[];gs.forEach(d=>{const x=d.data();if(x&&x.id)arr.push(x)});
-    list=await Promise.all(arr.map(async g=>{let n=0,last=0;try{const ms=await getDocs(C('groups',g.id,'members'));ms.forEach(m=>{n++;const x=m.data();last=Math.max(last,x.seen||0,x.at||0)})}catch(e){}return{members:n,last:last||g.at||0}}))}
+    list=await Promise.all(arr.map(async g=>{let n=0,last=0;try{const ms=await getDocs(C('groups',g.id,'members'));ms.forEach(m=>{n++;const x=m.data();last=Math.max(last,x.seen||0,x.at||0)})}catch(e){}const mine=(groups||[]).find(x=>x.id===g.id);return{members:n,last:last||g.at||0,name:mine?(mine.name||g.name):null}}))}
   catch(e){err=true}
   await loadLive();if(sheetKind!=='admin')return;
   list.sort((a,b)=>(b.last||0)-(a.last||0));
@@ -484,7 +484,7 @@ async function adminSheet(){
   $('#panel').innerHTML=`<div class="grab"></div><h3>${t.adminH}</h3>
   <div class="stats" style="margin:10px 0 4px"><div class="stat"><span class="mut">${t.usersK}</span><b>${d.users??'—'}</b></div><div class="stat"><span class="mut">${t.onlineK}</span><b>${d.on??'—'}</b></div><div class="stat"><span class="mut">${t.groupsK}</span><b>${err?'—':list.length}</b></div></div>
   <div class="sec">${t.groupsK}</div>
-  ${err?`<p class="mut">${t.errLoad||'Actualiza las reglas de Firebase con tu ID de dueño.'}</p>`:list.length?`<p class="mut" style="font-size:13px">${t.legend}</p>`+list.map((g,i)=>{const age=g.last?Date.now()-g.last:Infinity;const c=age<ONLINE_MS?'#2ecc71':age<864e5?'#f1c40f':'#e74c3c';const st=age<ONLINE_MS?t.activeNow:(ago(g.last)||'—');return `<div class="vrow" style="align-items:center"><span style="width:14px;height:14px;border-radius:50%;background:${c};flex:none;box-shadow:0 0 6px ${c}"></span><span class="vn"><b>${t.groupN(i+1)}</b><i>👥 ${g.members} ${t.membersK} · ${esc(st)}</i></span></div>`}).join(''):`<p class="mut">${t.noNames}</p>`}
+  ${err?`<p class="mut">${t.errLoad||'Actualiza las reglas de Firebase con tu ID de dueño.'}</p>`:list.length?`<p class="mut" style="font-size:13px">${t.legend}</p>`+list.map((g,i)=>{const age=g.last?Date.now()-g.last:Infinity;const c=age<ONLINE_MS?'#2ecc71':age<864e5?'#f1c40f':'#e74c3c';const st=age<ONLINE_MS?t.activeNow:(ago(g.last)||'—');return `<div class="vrow" style="align-items:center"><span style="width:14px;height:14px;border-radius:50%;background:${c};flex:none;box-shadow:0 0 6px ${c}"></span><span class="vn"><b>${g.name?esc(g.name)+' ⭐':t.groupN(i+1)}</b><i>👥 ${g.members} ${t.membersK} · ${esc(st)}</i></span></div>`}).join(''):`<p class="mut">${t.noNames}</p>`}
   <div class="sec">${t.yourId}</div>
   <div class="row"><input readonly value="${esc(me)}" style="font-size:13px;font-family:monospace"><button class="ghost" data-copyid>${t.copyId}</button></div>
   <p class="mut">${t.idTip}</p>
@@ -920,7 +920,7 @@ document.addEventListener('touchstart',e=>{if(e.target.closest('#intro.on'))intr
 document.addEventListener('touchend',e=>{if(introX==null)return;const dx=e.changedTouches[0].clientX-introX;introX=null;if(Math.abs(dx)<50)return;introI=Math.max(0,Math.min(T().intro.length-1,introI+(dx<0?1:-1)));paintIntro()},{passive:true});
 try{if(!localStorage.getItem('cine_intro'))showIntro()}catch(e){}
 /* ---------- actualización automática ---------- */
-const APP_V='202612131150';
+const APP_V='202612131155';
 async function checkUpdate(){
   try{const r=await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'});if(!r.ok)return;const txt=await r.text();const m=txt.match(/const APP_V='(\d+)'/);
     if(m&&m[1]!==APP_V){const k='cine_upd_'+m[1];let tried=false;try{tried=sessionStorage.getItem(k)}catch(e){}if(tried)return;try{sessionStorage.setItem(k,'1')}catch(e){}
