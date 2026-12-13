@@ -220,6 +220,7 @@ const D=(...p)=>doc(fs,...p),C=(...p)=>collection(fs,...p);
 /* ---------- idiomas ---------- */
 const LANGS=[['es','Español'],['en','English'],['eu','Euskara']];
 let LANG='es';
+const LOC={es:'es-ES',en:'en-GB',eu:'eu-ES'};
 try{const s=localStorage.getItem('cine_lang');LANG=['es','en','eu'].includes(s)?s:(/^eu/i.test(navigator.language)?'eu':/^en/i.test(navigator.language)?'en':'es')}catch(e){}
 const L={
 es:{intro:[{i:'🎬',h:'Vuestro cine, en grupo',p:'Crea un grupo con tus amigos, tu pareja o tu familia y apuntad todo lo que veis: pelis, series y también libros.'},{i:'💡',h:'Que no se te escape ninguna',p:'¿Te recomiendan una peli, una serie o un libro? Apúntalo al momento y quedará en tus pendientes para cuando os apetezca.'},{i:'⭐',h:'Puntúa del 1 al 10',p:'Cada uno pone su nota y un comentario. La app saca la media y el ranking del grupo: top 10 general y top 5 de cada género.'},{i:'👥',h:'¿Quién tiene tu mismo gusto?',p:'Mira el top de cada uno, su género favorito y vuestra afinidad. Te recomienda lo que más gusta a quien piensa como tú.'},{i:'REEL',h:'¿Qué vemos hoy?',p:'Cuando no os decidáis, girad la ruleta con vuestros pendientes. Elige por vosotros, incluso filtrando por plataforma.'},{i:'📲',h:'Empieza en un minuto',p:'Pon tu nombre, crea un grupo y comparte el código. Gratis, sin anuncios y sin registrarte.'}],introNext:'Siguiente',introGo:'Empezar',introSkip:'Saltar',howWorks:'¿Cómo funciona?',pickC:'¿Qué vemos hoy?',pickB:'¿Qué leemos ahora?',srcGroup:'Pendientes del grupo',srcMe:'Sin puntuar por mí',nOpts:n=>n===1?'1 opción':`${n} opciones`,spinBtn:'Girar',again:'Otra vez',seeCard:'Ver ficha',noOpts:'No hay títulos con estos filtros.',winnerPick:'¡Esta es!',liveGroups:n=>`${n} ${n===1?'grupo':'grupos'}`,shareApp:'Compartir la app',shareMsg:'🎬 Mira Cineclub: puntuamos pelis, series y libros en grupo y sale nuestro ranking. Tiene ruleta para decidir qué ver 🍿 Gratis y sin registrarte',shareCopied:'Enlace copiado',adminH:'Panel de dueño',usersK:'Usuarios',onlineK:'Conectados',groupsK:'Grupos',membersK:'personas',titlesK:'títulos',votesK:'notas',lastActK:'última actividad',usedK:'último uso',lastAct:'Actividad',yourId:'Tu ID de dueño',copyId:'Copiar',idCopied:'ID copiado',idTip:'Pon este ID en las reglas de Firebase para que solo tú puedas ver los nombres de los grupos.',noNames:'Aún no hay datos: los grupos aparecen cuando alguien los abre con la versión nueva.',noName:'(sin nombre todavía)',tapPanel:'Toca para ver el panel',ownerOn:'Modo dueño activado',ownerOff:'Modo dueño desactivado',liveUsers:n=>`${n} ${n===1?'persona usa':'personas usan'} Cineclub`,liveOn:n=>`${n} ${n===1?'conectada':'conectadas'} ahora`,onlineN:n=>`${n} ${n===1?'conectado':'conectados'}`,heroSub:'Películas, series y libros en grupo: puntuad lo que veáis y leáis, y descubrid vuestro ranking.',
@@ -478,11 +479,12 @@ async function adminSheet(){
   list.sort((a,b)=>(b.last||0)-(a.last||0));
   const rtf=(()=>{try{return new Intl.RelativeTimeFormat(LOC[LANG]||'es',{numeric:'auto'})}catch(e){return null}})();
   const ago=ts=>{if(!ts||!rtf)return '';const m=Math.round((ts-Date.now())/60000);if(m>-60)return rtf.format(m,'minute');const h=Math.round(m/60);if(h>-24)return rtf.format(h,'hour');return rtf.format(Math.round(h/24),'day')};
+  const whenTxt=ts=>{if(!ts)return '—';let s='';try{s=new Date(ts).toLocaleString(LOC[LANG]||'es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}catch(e){s=new Date(ts).toISOString().slice(0,16).replace('T',' ')}const a=ago(ts);return a?`${s} (${a})`:s};
   const d=liveData||{};
   $('#panel').innerHTML=`<div class="grab"></div><h3>${t.adminH}</h3>
   <div class="stats" style="margin:10px 0 4px"><div class="stat"><span class="mut">${t.usersK}</span><b>${d.users??'—'}</b></div><div class="stat"><span class="mut">${t.onlineK}</span><b>${d.on??'—'}</b></div><div class="stat"><span class="mut">${t.groupsK}</span><b>${err?'—':list.length}</b></div></div>
   <div class="sec">${t.groupsK}</div>
-  ${err?`<p class="mut">${t.errLoad||'Actualiza las reglas de Firebase con tu ID de dueño.'}</p>`:list.length?list.map(g=>`<div class="vrow"><span class="vn"><b>${esc(g.name||t.noName)}</b><i>👥 ${g.members} ${t.membersK} · ${t.usedK}: ${esc(ago(g.last))}</i></span></div>`).join(''):`<p class="mut">${t.noNames}</p>`}
+  ${err?`<p class="mut">${t.errLoad||'Actualiza las reglas de Firebase con tu ID de dueño.'}</p>`:list.length?list.map(g=>`<div class="vrow"><span class="vn"><b>${esc(g.name||t.noName)}</b><i>👥 ${g.members} ${t.membersK} · ${t.usedK}: ${esc(whenTxt(g.last))}</i></span></div>`).join(''):`<p class="mut">${t.noNames}</p>`}
   <div class="sec">${t.yourId}</div>
   <div class="row"><input readonly value="${esc(me)}" style="font-size:13px;font-family:monospace"><button class="ghost" data-copyid>${t.copyId}</button></div>
   <p class="mut">${t.idTip}</p>
@@ -917,7 +919,7 @@ document.addEventListener('touchstart',e=>{if(e.target.closest('#intro.on'))intr
 document.addEventListener('touchend',e=>{if(introX==null)return;const dx=e.changedTouches[0].clientX-introX;introX=null;if(Math.abs(dx)<50)return;introI=Math.max(0,Math.min(T().intro.length-1,introI+(dx<0?1:-1)));paintIntro()},{passive:true});
 try{if(!localStorage.getItem('cine_intro'))showIntro()}catch(e){}
 /* ---------- actualización automática ---------- */
-const APP_V='202612131129';
+const APP_V='202612131134';
 async function checkUpdate(){
   try{const r=await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'});if(!r.ok)return;const txt=await r.text();const m=txt.match(/const APP_V='(\d+)'/);
     if(m&&m[1]!==APP_V){const k='cine_upd_'+m[1];let tried=false;try{tried=sessionStorage.getItem(k)}catch(e){}if(tried)return;try{sessionStorage.setItem(k,'1')}catch(e){}
