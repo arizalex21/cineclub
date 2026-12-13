@@ -55,6 +55,10 @@ a{color:var(--red)}
 .who,.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:none}
 .who::-webkit-scrollbar,.chips::-webkit-scrollbar{display:none}
 .chip{flex:none;display:flex;align-items:center;gap:8px;background:var(--card);border:1.5px solid var(--line);border-radius:99px;padding:0 14px 0 4px;min-height:40px;font-size:14px}
+.chip.on .av{box-shadow:0 0 0 2px var(--card),0 0 0 4px #2b9348}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#2b9348;margin:0 6px 1px 2px;box-shadow:0 0 0 3px #2b934833}
+.onl{flex:none;display:flex;align-items:center;font-size:13px;font-weight:700;color:#2b9348;padding:0 4px}
+.live{text-align:center;font-size:14px;color:var(--mut);min-height:20px}
 .chip[aria-pressed=true]{border-color:var(--red);background:var(--soft)}
 .fc{flex:none;min-height:38px;border-radius:99px;padding:0 14px;border:1.5px solid var(--line);background:var(--card);font-size:14px;font-weight:500}
 .lpick{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
@@ -127,6 +131,22 @@ a{color:var(--red)}
 .pnums{display:flex;gap:16px;flex-wrap:wrap;margin-top:4px}
 .pnums span{font-size:13px;color:var(--mut)}
 .pnums b{display:block;font-family:Anton,Impact,sans-serif;font-weight:400;font-size:20px;color:var(--ink)}
+.pickbtn{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;margin:4px 0 6px;min-height:60px;border-radius:16px;box-shadow:0 6px 18px #6e0a1c44;font-family:Anton,Impact,sans-serif;font-size:22px;letter-spacing:.02em;color:#fff;background:linear-gradient(110deg,#6e0a1c,#c8102e 60%,#f2a900)}
+.reel{width:40px;height:40px;flex:none;filter:drop-shadow(0 2px 3px #0005)}
+.reel .rw{transform-origin:24px 26px;transition:transform .4s}
+.pickbtn:hover .reel .rw,.pickbtn:active .reel .rw{transform:rotate(72deg)}
+.reel.spin .rw{animation:reelspin .5s linear infinite}
+@keyframes reelspin{to{transform:rotate(360deg)}}
+.pickh{display:flex;align-items:center;gap:10px}.pickh .reel{width:36px;height:36px}
+.pkspin{display:flex;align-items:center;justify-content:center;gap:10px}.pkspin .reel{width:30px;height:30px}
+.slot{margin-top:12px;min-height:220px;display:grid;place-items:center;background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:12px}
+.slotph{text-align:center}
+.slotq{font-family:Anton,Impact,sans-serif;font-size:110px;line-height:1;color:var(--red)}
+.slotcard{display:flex;gap:14px;align-items:center;width:100%}
+.slotcard .poster{width:120px;flex:none}
+.slotinfo{display:grid;gap:3px}
+.slotinfo b{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:24px;line-height:1.1}
+.slotcard.fin .poster{box-shadow:0 0 0 4px var(--gold),0 10px 24px #0004}
 .fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--red);color:#fff;font-weight:700;padding:0 22px;min-height:56px;border-radius:99px;box-shadow:0 8px 24px #0004;font-size:17px;z-index:5}
 footer{max-width:720px;margin:40px auto 0;padding:0 16px;font-size:12px;color:var(--mut);text-align:center}
 
@@ -165,7 +185,7 @@ footer{max-width:720px;margin:40px auto 0;padding:0 16px;font-size:12px;color:va
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import {getAuth,signInAnonymously,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import {getFirestore,doc,getDoc,setDoc,deleteDoc,collection,onSnapshot} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import {getFirestore,doc,getDoc,setDoc,deleteDoc,collection,onSnapshot,query,where,increment,getCountFromServer} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
 const fb=initializeApp({
   apiKey:"AIzaSyDvldTl4FNr8FJVEvjiBJOavWmiKZZfYvw",
@@ -185,7 +205,7 @@ const LANGS=[['es','Español'],['en','English'],['eu','Euskara']];
 let LANG='es';
 try{const s=localStorage.getItem('cine_lang');LANG=['es','en','eu'].includes(s)?s:(/^eu/i.test(navigator.language)?'eu':/^en/i.test(navigator.language)?'en':'es')}catch(e){}
 const L={
-es:{heroSub:'Películas, series y libros en grupo: puntuad lo que veáis y leáis, y descubrid vuestro ranking.',
+es:{pickC:'¿Qué vemos hoy?',pickB:'¿Qué leemos ahora?',srcGroup:'Pendientes del grupo',srcMe:'Sin puntuar por mí',nOpts:n=>n===1?'1 opción':`${n} opciones`,spinBtn:'Girar',again:'Otra vez',seeCard:'Ver ficha',noOpts:'No hay títulos con estos filtros.',winnerPick:'¡Esta es!',ownerOn:'Modo dueño activado',ownerOff:'Modo dueño desactivado',liveUsers:n=>`${n} ${n===1?'persona usa':'personas usan'} Cineclub`,liveOn:n=>`${n} ${n===1?'conectada':'conectadas'} ahora`,onlineN:n=>`${n} ${n===1?'conectado':'conectados'}`,heroSub:'Películas, series y libros en grupo: puntuad lo que veáis y leáis, y descubrid vuestro ranking.',
  installB:'Instálala primero:',installIOS:'toca <b>Compartir</b> (el cuadrado con la flecha) y luego <b>Añadir a pantalla de inicio</b>.',installOther:'abre el menú del navegador y elige <b>Instalar app</b> o <b>Añadir a pantalla de inicio</b>.',installAfter:' Después ábrela desde el icono y entra a tu grupo desde ahí: en iPhone, la app instalada y Safari no comparten tu sesión.',
  yourGroups:'Tus grupos',whatName:'¿Cómo te llamas?',namePh:'Tu nombre o apodo',createGroup:'Crear un grupo',groupPh:'Ej: Los del sofá',create:'Crear',joinCode:'Unirme con código',codePh:'Código de 6 letras',enter:'Entrar',yourProfile:'Tu perfil',edit:'Editar ›',language:'Idioma',
  nameFirst:'Pon tu nombre primero',errCreate:'No se pudo crear el grupo',searching:'Buscando…',noCode:'No hay ningún grupo con ese código.',errJoin:'No se pudo entrar. Prueba otra vez.',
@@ -206,7 +226,7 @@ es:{heroSub:'Películas, series y libros en grupo: puntuad lo que veáis y leái
  choosePhoto:'Elegir foto',removePhoto:'Quitar foto',orPick:'O elige un dibujo',color:'Color',profSaved:'Perfil guardado',errPhoto:'No se pudo leer la foto',
  authErr:c=>`No se pudo iniciar sesión (${c}). Revisa la conexión y vuelve a abrir la app.`,slowConn:'Está tardando en conectar… revisa la conexión.',
  footer:'Datos e imágenes de <a href="https://www.themoviedb.org" target="_blank" rel="noopener">TMDB</a>. Este producto usa la API de TMDB pero no está avalado ni certificado por TMDB. Disponibilidad en plataformas facilitada por JustWatch. Libros: Google Books.'},
-en:{heroSub:'Films, series and books with friends: rate what you watch and read, and see your ranking.',
+en:{pickC:'What shall we watch?',pickB:'What shall we read?',srcGroup:'Group’s wishlist',srcMe:'Not rated by me',nOpts:n=>n===1?'1 option':`${n} options`,spinBtn:'Spin',again:'Again',seeCard:'Open',noOpts:'No titles match these filters.',winnerPick:'This one!',ownerOn:'Owner mode on',ownerOff:'Owner mode off',liveUsers:n=>`${n} ${n===1?'person uses':'people use'} Cineclub`,liveOn:n=>`${n} online now`,onlineN:n=>`${n} online`,heroSub:'Films, series and books with friends: rate what you watch and read, and see your ranking.',
  installB:'Install it first:',installIOS:'tap <b>Share</b> (the square with the arrow) and then <b>Add to Home Screen</b>.',installOther:'open the browser menu and choose <b>Install app</b> or <b>Add to Home Screen</b>.',installAfter:' Then open it from the icon and join your group from there: on iPhone, the installed app and Safari don’t share your session.',
  yourGroups:'Your groups',whatName:'What’s your name?',namePh:'Your name or nickname',createGroup:'Create a group',groupPh:'E.g. Sofa gang',create:'Create',joinCode:'Join with a code',codePh:'6-letter code',enter:'Join',yourProfile:'Your profile',edit:'Edit ›',language:'Language',
  nameFirst:'Enter your name first',errCreate:'Couldn’t create the group',searching:'Searching…',noCode:'No group has that code.',errJoin:'Couldn’t join. Try again.',
@@ -227,7 +247,7 @@ en:{heroSub:'Films, series and books with friends: rate what you watch and read,
  choosePhoto:'Choose photo',removePhoto:'Remove photo',orPick:'Or pick a drawing',color:'Colour',profSaved:'Profile saved',errPhoto:'Couldn’t read the photo',
  authErr:c=>`Couldn’t sign in (${c}). Check your connection and reopen the app.`,slowConn:'Taking a while to connect… check your connection.',
  footer:'Data and images from <a href="https://www.themoviedb.org" target="_blank" rel="noopener">TMDB</a>. This product uses the TMDB API but is not endorsed or certified by TMDB. Streaming availability provided by JustWatch. Books: Google Books.'},
-eu:{heroSub:'Filmak, telesailak eta liburuak taldean: puntuatu ikusten eta irakurtzen duzuena, eta ezagutu zuen sailkapena.',
+eu:{pickC:'Zer ikusiko dugu gaur?',pickB:'Zer irakurriko dugu orain?',srcGroup:'Taldearen zerrenda',srcMe:'Nik puntuatu gabeak',nOpts:n=>`${n} aukera`,spinBtn:'Biratu',again:'Berriro',seeCard:'Ikusi fitxa',noOpts:'Ez dago izenbururik iragazki hauekin.',winnerPick:'Hau da!',ownerOn:'Jabe modua aktibatuta',ownerOff:'Jabe modua desaktibatuta',liveUsers:n=>`${n} pertsonak erabiltzen dute Cineclub`,liveOn:n=>`${n} konektatuta orain`,onlineN:n=>`${n} konektatuta`,heroSub:'Filmak, telesailak eta liburuak taldean: puntuatu ikusten eta irakurtzen duzuena, eta ezagutu zuen sailkapena.',
  installB:'Instalatu lehenik:',installIOS:'sakatu <b>Partekatu</b> (gezia duen laukia) eta gero <b>Gehitu hasierako pantailan</b>.',installOther:'ireki nabigatzailearen menua eta aukeratu <b>Instalatu aplikazioa</b> edo <b>Gehitu hasierako pantailan</b>.',installAfter:' Gero, ireki ikonotik eta sartu zure taldean handik: iPhonen, instalatutako aplikazioak eta Safarik ez dute saioa partekatzen.',
  yourGroups:'Zure taldeak',whatName:'Nola duzu izena?',namePh:'Zure izena edo ezizena',createGroup:'Sortu talde bat',groupPh:'Adib.: Sofakoak',create:'Sortu',joinCode:'Batu kode batekin',codePh:'6 letrako kodea',enter:'Sartu',yourProfile:'Zure profila',edit:'Editatu ›',language:'Hizkuntza',
  nameFirst:'Idatzi zure izena lehenik',errCreate:'Ezin izan da taldea sortu',searching:'Bilatzen…',noCode:'Ez dago kode hori duen talderik.',errJoin:'Ezin izan da sartu. Saiatu berriro.',
@@ -426,11 +446,35 @@ function affinity(u){
 /* ---------- inicio ---------- */
 const standalone=()=>navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
 const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+/* ---------- presencia ---------- */
+const ONLINE_MS=150000;let liveData=null,hbTimer=null;
+const isOnline=u=>{const m=members[u];return !!(m&&m.seen&&Date.now()-m.seen<ONLINE_MS)};
+const isOwner=()=>{try{return localStorage.getItem('cine_owner')==='1'}catch(e){return false}};
+function liveHtml(){const t=T();if(!liveData||!isOwner())return '';return `👥 ${esc(t.liveUsers(liveData.users))}${liveData.on!=null?` · <span class="dot"></span>${esc(t.liveOn(liveData.on))}`:''}`}
+async function loadLive(){
+  if(!isOwner())return;
+  try{
+    const s=await getDoc(D('stats','app'));const users=(s.exists()&&s.data().users)||0;let on=null;
+    try{on=(await getCountFromServer(query(C('presence'),where('t','>',Date.now()-ONLINE_MS)))).data().count}catch(e){}
+    liveData={users:Math.max(users,1),on};const el=$('#live');if(el)el.innerHTML=liveHtml();
+  }catch(e){}
+}
+function heartbeat(){
+  if(!me||document.visibilityState==='hidden')return;const now=Date.now();
+  setDoc(D('presence',me),{t:now},{merge:true}).catch(()=>{});
+  if(cur&&members[me])setDoc(D('groups',cur,'members',me),{seen:now},{merge:true}).catch(()=>{});
+}
+function startLive(){
+  try{if(!localStorage.getItem('cine_reg'))setDoc(D('stats','app'),{users:increment(1)},{merge:true}).then(()=>{try{localStorage.setItem('cine_reg','1')}catch(e){}}).catch(()=>{})}catch(e){}
+  heartbeat();loadLive();
+  clearInterval(hbTimer);hbTimer=setInterval(()=>{heartbeat();if(!cur)loadLive();else renderGroup()},60000);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){heartbeat();if(!cur)loadLive()}});
+}
 function renderHome(){
   const t=T();
   heroHeader(t.heroSub);
   const tip=!standalone()?`<div class="install"><b>${t.installB}</b> ${isIOS()?t.installIOS:t.installOther}${t.installAfter}</div>`:'';
-  $('#app').innerHTML=`<div class="home">${langPick()}${tip}
+  $('#app').innerHTML=`<div class="home"><div class="live" id="live">${liveHtml()}</div>${langPick()}${tip}
     ${groups.length?`<div><div class="sec">${t.yourGroups}</div><div class="glist">${groups.map(g=>`<button data-g="${esc(g.id)}"><span class="mini" style="background:${grad(g.name)}">${ini(g.name)}</span><span class="disp">${esc(g.name)}</span><span class="mut">›</span></button>`).join('')}</div></div>`:''}
     ${!myName?`<div class="ticket"><h3>${t.whatName}</h3><input id="nm" placeholder="${esc(t.namePh)}" maxlength="24" autocomplete="nickname"></div>`:''}
     <form class="ticket" id="fNew"><h3>${t.createGroup}</h3><div class="row"><input id="gn" placeholder="${esc(t.groupPh)}" maxlength="32" required><button class="btn">${t.create}</button></div></form>
@@ -477,7 +521,7 @@ function openGroup(id){
   const err=e=>{clearTimeout(to);if(e&&e.code==='permission-denied'&&!group){$('#app').innerHTML=`<div class="empty"><p>${T().notMemberLong}</p><button class="btn" data-home>${T().goHome}</button></div>`}else toast(T().connErr)};
   unsubs.push(onSnapshot(D('groups',id),s=>{clearTimeout(to);if(!s.exists()){$('#app').innerHTML=`<p class="empty">${T().noGroup}</p>`;return}group=s.data();renderGroup()},err));
   const sub=(name,fn)=>unsubs.push(onSnapshot(C('groups',id,name),s=>{const o={};s.forEach(d=>{const x=d.data();if(x&&x.id)o[x.id]=x});fn(o);renderGroup()},err));
-  sub('members',o=>members=o);sub('titles',o=>titles=o);sub('votes',o=>votes=o);sub('wants',o=>wants=o);
+  sub('members',o=>{const first=!members[me];members=o;if(first&&members[me])heartbeat()});sub('titles',o=>titles=o);sub('votes',o=>votes=o);sub('wants',o=>wants=o);
 }
 
 function filterBar(all){
@@ -503,7 +547,8 @@ function renderGroup(){
   if(!members[selU])selU=me;
   const cnt={};Object.values(votes).forEach(v=>{if(st[v.t])cnt[v.u]=(cnt[v.u]||0)+1});
   const secsw=`<div class="secsw"><button data-sec="cine" aria-pressed="${SEC==='cine'}">${t.secCine}</button><button data-sec="libros" aria-pressed="${SEC==='libros'}">${t.secBooks}</button></div>`;
-  const who=`<div class="who">${Object.values(members).sort((a,b)=>a.at-b.at).map(m=>`<button class="chip" data-u="${esc(m.id)}" aria-pressed="${tab==='personas'&&selU===m.id}">${avatar(m.id)}${esc(m.name)}${m.id===me?t.you:''} · ${cnt[m.id]||0}</button>`).join('')}</div>`;
+  const nOn=Object.keys(members).filter(isOnline).length;
+  const who=`<div class="who">${nOn?`<span class="onl"><span class="dot"></span>${esc(t.onlineN(nOn))}</span>`:''}${Object.values(members).sort((a,b)=>(isOnline(b.id)-isOnline(a.id))||a.at-b.at).map(m=>`<button class="chip${isOnline(m.id)?' on':''}" data-u="${esc(m.id)}" aria-pressed="${tab==='personas'&&selU===m.id}">${avatar(m.id)}${esc(m.name)}${m.id===me?t.you:''} · ${cnt[m.id]||0}</button>`).join('')}</div>`;
   const tabs=`<div class="tabs" role="tablist"><button role="tab" data-tab="ranking" aria-selected="${tab==='ranking'}">${t.tRanking}</button><button role="tab" data-tab="personas" aria-selected="${tab==='personas'}">${t.tPerson}</button><button role="tab" data-tab="lista" aria-selected="${tab==='lista'}">${t.tVote}${pendAll.length?` · ${pendAll.length}`:''}</button><button role="tab" data-tab="pend" aria-selected="${tab==='pend'}">${t.tPend}${myWant.size?` · ${myWant.size}`:''}</button></div>`;
   const fb=all.length?filterBar(all):'';
   const noMatch=`<div class="empty">${t.noFilter} <button class="ghost" data-clear>${t.clearF}</button></div>`;
@@ -529,16 +574,53 @@ function renderGroup(){
   }else if(tab==='personas'){
     body=personView(st);
   }else if(tab==='pend'){
-    body=pendView(st,mine);
+    body=pickBtn()+pendView(st,mine);
   }else{
     const pend=shown.filter(x=>!mine.has(x.m.id)).sort((a,b)=>(myWant.has(b.m.id)-myWant.has(a.m.id))||b.m.at-a.m.at);
     const done=shown.filter(x=>mine.has(x.m.id)).sort((a,b)=>b.m.at-a.m.at);
     if(!all.length)body=`<div class="empty"><h3 style="font-size:26px;color:var(--ink)">${t.noTitlesH}</h3><p>${t.noTitlesP}</p></div>`;
     else if(!shown.length)body=noMatch;
-    else body=`${recsView(st,mine)}${pend.length?`<div class="sec">${t.toRate}</div><div class="list">${pend.map(x=>row(x,0,true,myWant.has(x.m.id))).join('')}</div>`:''}${done.length?`<div class="sec">${t.rated}</div><div class="list">${done.map(x=>row(x)).join('')}</div>`:''}`;
+    else body=`${pickBtn()}${recsView(st,mine)}${pend.length?`<div class="sec">${t.toRate}</div><div class="list">${pend.map(x=>row(x,0,true,myWant.has(x.m.id))).join('')}</div>`:''}${done.length?`<div class="sec">${t.rated}</div><div class="list">${done.map(x=>row(x)).join('')}</div>`:''}`;
   }
   $('#app').innerHTML=secsw+who+tabs+fb+body+`<button class="fab" id="add">${t.add}</button>`;
   if(sheetKind==='movie')renderMovie();
+}
+/* ---------- ¿Qué vemos hoy? ---------- */
+const REEL=`<svg class="reel" viewBox="0 0 48 48" aria-hidden="true"><g class="rw"><circle cx="24" cy="26" r="19" fill="#f2c14e"/><circle cx="24" cy="26" r="15.5" fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="2 3" opacity=".8"/><circle cx="24.0" cy="15.5" r="4.3" fill="#6e0a1c"/><circle cx="34.0" cy="22.8" r="4.3" fill="#6e0a1c"/><circle cx="30.2" cy="34.5" r="4.3" fill="#6e0a1c"/><circle cx="17.8" cy="34.5" r="4.3" fill="#6e0a1c"/><circle cx="14.0" cy="22.8" r="4.3" fill="#6e0a1c"/><circle cx="24" cy="26" r="4" fill="#fff"/><circle cx="24" cy="26" r="1.8" fill="#6e0a1c"/></g><path d="M24 9.5 l-4.5-7.5 h9z" fill="#fff" stroke="#6e0a1c" stroke-width="1.4" stroke-linejoin="round"/><path d="M41 6 l1.2 3 3 1.2 -3 1.2 -1.2 3 -1.2-3 -3-1.2 3-1.2z" fill="#fff"/><path d="M6 37 l.9 2.2 2.2.9 -2.2.9 -.9 2.2 -.9-2.2 -2.2-.9 2.2-.9z" fill="#fff" opacity=".9"/></svg>`;
+const pickBtn=()=>`<button class="pickbtn" data-pick>${REEL}<span>${SEC==='libros'?T().pickB:T().pickC}</span></button>`;
+let PK={src:'grp',k:'',p:''},pkRes=null,pkBusy=false;
+function pickCands(){
+  const st=stats(),mine=new Set(Object.values(votes).filter(v=>v.u===me).map(v=>v.t));
+  const wantBy={};Object.values(wants).forEach(w=>{if(!votes[`${w.t}_${w.u}`])(wantBy[w.t]=wantBy[w.t]||[]).push(w.u)});
+  return Object.values(st).filter(x=>{
+    if(PK.src==='grp'?!wantBy[x.m.id]:mine.has(x.m.id))return false;
+    if(SEC!=='libros'&&PK.k&&x.m.kind!==PK.k)return false;
+    if(SEC!=='libros'&&PK.p&&!(x.m.prov||[]).includes(PK.p))return false;return true}).map(x=>({...x,wb:wantBy[x.m.id]||[]}));
+}
+function pickSheet(){
+  const t=T();openSheet('pick');pkRes=null;
+  const st=stats(),ps=[...new Set(Object.values(st).flatMap(x=>x.m.prov||[]))].sort();if(PK.p&&!ps.includes(PK.p))PK.p='';
+  $('#panel').innerHTML=`<div class="grab"></div><h3 class="pickh">${REEL}${SEC==='libros'?t.pickB:t.pickC}</h3>
+  <div class="seg" style="margin:8px 0;width:max-content;max-width:100%"><button data-pks="grp" aria-pressed="${PK.src==='grp'}">${t.srcGroup}</button><button data-pks="me" aria-pressed="${PK.src==='me'}">${t.srcMe}</button></div>
+  ${SEC==='libros'?'':`<div class="frow"><div class="seg">${[['',t.all],['p',t.films],['s',t.series]].map(([k,n])=>`<button data-pkk="${k}" aria-pressed="${PK.k===k}">${n}</button>`).join('')}</div>${ps.length?`<select id="pkp" aria-label="${esc(t.allPlat)}"><option value="">${t.allPlat}</option>${ps.map(x=>`<option value="${esc(x)}" ${PK.p===x?'selected':''}>${esc(x)}</option>`).join('')}</select>`:''}</div>`}
+  <div class="slot" id="slot"></div>
+  <div style="display:grid;gap:8px;margin-top:10px"><button class="btn pkspin" data-pkspin id="pkspin">${REEL}<span>${t.spinBtn}</span></button><button class="ghost" data-close>${t.close}</button></div>`;
+  paintSlot();
+}
+function paintSlot(x,final){
+  const t=T(),el=$('#slot');if(!el)return;const c=pickCands();
+  if(!x){el.innerHTML=c.length?`<div class="slotph"><div class="slotq">?</div><p class="mut">${esc(t.nOpts(c.length))}</p></div>`:`<p class="empty">${t.noOpts}</p>`;const b=$('#pkspin');if(b)b.disabled=!c.length;return}
+  el.innerHTML=`<div class="slotcard${final?' fin':''}">${poster(x.m,'w342')}<div class="slotinfo">${final?`<span class="tag">${t.winnerPick}</span>`:''}<b>${esc(x.m.title)}</b><span class="mut">${[kindTxt(x.m),x.m.author,x.m.year].filter(Boolean).map(esc).join(' · ')}</span>${final&&(x.m.prov||[]).length?`<span class="mut">📺 ${esc(x.m.prov.slice(0,3).join(' · '))}</span>`:''}${final&&x.wb.length?`<span class="mut">${esc(W().wantWho)}: ${x.wb.map(u=>esc(nameOf(u))).join(', ')}</span>`:''}${final?`<button class="ghost" data-m="${esc(x.m.id)}" style="margin-top:6px">${t.seeCard}</button>`:''}</div></div>`;
+}
+async function spinPick(){
+  if(pkBusy)return;const c=pickCands();if(!c.length)return;pkBusy=true;
+  const b=$('#pkspin');if(b)b.disabled=true;document.querySelectorAll('#panel .reel').forEach(r=>r.classList.add('spin'));
+  const win=c[Math.floor(Math.random()*c.length)];
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!reduce&&c.length>1){let d=60;for(let i=0;i<18;i++){if(sheetKind!=='pick'){pkBusy=false;return}paintSlot(c[Math.floor(Math.random()*c.length)]);await new Promise(r=>setTimeout(r,d));d*=1.18}}
+  document.querySelectorAll('#panel .reel').forEach(r=>r.classList.remove('spin'));
+  if(sheetKind==='pick'){pkRes=win;paintSlot(win,true);if(b){b.disabled=false;const s=b.querySelector('span');if(s)s.textContent=T().again}}
+  pkBusy=false;
 }
 function pendView(st,mine){
   const t=T();
@@ -680,6 +762,9 @@ async function renderMovie(){
 }
 
 /* ---------- eventos ---------- */
+let ownTaps=[];
+document.addEventListener('click',e=>{if(!e.target.closest('.hero h1'))return;const n=Date.now();ownTaps=ownTaps.filter(x=>n-x<4000);ownTaps.push(n);
+  if(ownTaps.length>=7){ownTaps=[];let on=!isOwner();try{localStorage.setItem('cine_owner',on?'1':'0')}catch(err){}toast(on?T().ownerOn:T().ownerOff);if(on)loadLive();else{const el=$('#live');if(el)el.innerHTML=''}}});
 document.addEventListener('click',async e=>{
   if(e.target.id==='sheet'){closeSheet();return}
   const b=e.target.closest('button');if(!b)return;
@@ -695,6 +780,10 @@ document.addEventListener('click',async e=>{
   if(b.dataset.fg!==undefined){const jump=b.classList.contains('more');F.g=b.dataset.fg;saveF();renderGroup();if(jump)$('.filters')?.scrollIntoView({block:'start'});return}
   if(b.hasAttribute('data-all')){showAll=!showAll;renderGroup();return}
   if(b.hasAttribute('data-clear')){F={k:'',g:'',p:''};saveF();renderGroup();return}
+  if(b.hasAttribute('data-pick')){pickSheet();return}
+  if(b.dataset.pks){PK.src=b.dataset.pks;document.querySelectorAll('[data-pks]').forEach(x=>x.setAttribute('aria-pressed',x===b));paintSlot();return}
+  if(b.dataset.pkk!==undefined){PK.k=b.dataset.pkk;document.querySelectorAll('[data-pkk]').forEach(x=>x.setAttribute('aria-pressed',x===b));paintSlot();return}
+  if(b.hasAttribute('data-pkspin')){spinPick();return}
   if(b.dataset.m){openId=b.dataset.m;openSheet('movie');renderMovie();return}
   if(b.hasAttribute('data-close')){closeSheet();return}
   if(b.id==='add'){addSheet();return}
@@ -726,6 +815,7 @@ document.addEventListener('input',e=>{
   if(e.target.id==='pn'&&draftAv)paintProf();
 });
 document.addEventListener('change',async e=>{
+  if(e.target.id==='pkp'){PK.p=e.target.value;paintSlot();return}
   if(e.target.id==='fp'){F.p=e.target.value;saveF();renderGroup()}
   if(e.target.id==='pf'&&e.target.files[0]){try{draftAv.p=await photoToData(e.target.files[0]);paintProf()}catch(err){toast(T().errPhoto)}}
 });
@@ -759,6 +849,7 @@ let groupsUnsub=null,authErr=false;
 onAuthStateChanged(auth,u=>{
   if(!u){signInAnonymously(auth).catch(e=>{console.error(e);authErr=true;heroHeader(T().authErr(e&&e.code||'error'))});return}
   me=u.uid;
+  startLive();
   if(groupsUnsub)groupsUnsub();
   groupsUnsub=onSnapshot(C('users',me,'groups'),s=>{
     groups=[];s.forEach(d=>{const g=d.data();if(g&&g.id)groups.push(g)});
