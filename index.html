@@ -563,7 +563,7 @@ function openGroup(id){
   const err=e=>{clearTimeout(to);if(e&&e.code==='permission-denied'&&!group){$('#app').innerHTML=`<div class="empty"><p>${T().notMemberLong}</p><button class="btn" data-home>${T().goHome}</button></div>`}else toast(T().connErr)};
   unsubs.push(onSnapshot(D('groups',id),s=>{clearTimeout(to);if(!s.exists()){$('#app').innerHTML=`<p class="empty">${T().noGroup}</p>`;return}group=s.data();renderGroup()},err));
   const sub=(name,fn)=>unsubs.push(onSnapshot(C('groups',id,name),s=>{const o={};s.forEach(d=>{const x=d.data();if(x&&x.id)o[x.id]=x});fn(o);renderGroup()},err));
-  sub('members',o=>{const first=!members[me];members=o;if(first&&members[me]){heartbeat();markGroup(id)}});sub('titles',o=>titles=o);sub('votes',o=>votes=o);sub('wants',o=>wants=o);
+  sub('members',o=>{const first=!members[me];members=o;if(first&&members[me]){heartbeat()}});sub('titles',o=>titles=o);sub('votes',o=>votes=o);sub('wants',o=>wants=o);
 }
 
 function filterBar(all){
@@ -914,7 +914,7 @@ document.addEventListener('touchstart',e=>{if(e.target.closest('#intro.on'))intr
 document.addEventListener('touchend',e=>{if(introX==null)return;const dx=e.changedTouches[0].clientX-introX;introX=null;if(Math.abs(dx)<50)return;introI=Math.max(0,Math.min(T().intro.length-1,introI+(dx<0?1:-1)));paintIntro()},{passive:true});
 try{if(!localStorage.getItem('cine_intro'))showIntro()}catch(e){}
 /* ---------- actualización automática ---------- */
-const APP_V='202612131104';
+const APP_V='202612131124';
 async function checkUpdate(){
   try{const r=await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'});if(!r.ok)return;const txt=await r.text();const m=txt.match(/const APP_V='(\d+)'/);
     if(m&&m[1]!==APP_V){const k='cine_upd_'+m[1];let tried=false;try{tried=sessionStorage.getItem(k)}catch(e){}if(tried)return;try{sessionStorage.setItem(k,'1')}catch(e){}
@@ -931,7 +931,7 @@ onAuthStateChanged(auth,u=>{
   startLive();
   if(groupsUnsub)groupsUnsub();
   groupsUnsub=onSnapshot(C('users',me,'groups'),s=>{
-    groups=[];s.forEach(d=>{const g=d.data();if(g&&g.id)groups.push(g)});groups.forEach(g=>markGroup(g.id,{name:g.name||''}));setTimeout(loadLive,1500);
+    groups=[];s.forEach(d=>{const g=d.data();if(g&&g.id)groups.push(g)});groups.forEach(g=>{if(g.name)markGroup(g.id,{name:g.name,last:Date.now()},true)});setTimeout(loadLive,1500);
     if(!ready){ready=true;route()}else if(!cur)renderHome();
   },e=>{console.error(e);if(!ready){ready=true;route()}});
 });
