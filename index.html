@@ -589,7 +589,7 @@ function renderGroup(){
   const t=T();
   {const mg=(groups||[]).find(x=>x.id===cur);if(mg&&group.name&&mg.name!==group.name)setDoc(D('users',me,'groups',cur),{name:group.name},{merge:true}).catch(()=>{})}
   if(!members[me]){if(Object.keys(members).length)$('#app').innerHTML=`<p class="empty">${t.notMember}</p>`;return}
-  setHeader(`<div class="bar"><button class="back" data-home aria-label="‹">‹</button><h2>${esc(group.name)}</h2><button class="rn" data-rename aria-label="${esc(t.renameG)}" style="font-size:20px;background:none;border:0;padding:4px;flex:none">✏️</button><button class="code" id="cp" aria-label="${esc(t.copied)}">${esc(group.code)}</button></div>`);
+  setHeader(`<div class="bar"><button class="back" data-home aria-label="‹">‹</button><span style="flex:1;display:flex;align-items:center;gap:4px;min-width:0"><h2 style="flex:0 1 auto;min-width:0">${esc(group.name)}</h2><button class="rn" data-rename aria-label="${esc(t.renameG)}" style="font-size:18px;background:none;border:0;padding:4px;flex:none">✏️</button></span><button class="code" id="cp" aria-label="${esc(t.copied)}">${esc(group.code)}</button></div>`);
   const st=stats(),all=Object.values(st),shown=all.filter(pass);
   const ranked=shown.filter(x=>x.vs.length).sort((a,b)=>b.avg-a.avg||b.vs.length-a.vs.length);
   const mine=new Set(Object.values(votes).filter(v=>v.u===me).map(v=>v.t));
@@ -922,7 +922,7 @@ document.addEventListener('touchstart',e=>{if(e.target.closest('#intro.on'))intr
 document.addEventListener('touchend',e=>{if(introX==null)return;const dx=e.changedTouches[0].clientX-introX;introX=null;if(Math.abs(dx)<50)return;introI=Math.max(0,Math.min(T().intro.length-1,introI+(dx<0?1:-1)));paintIntro()},{passive:true});
 try{if(!localStorage.getItem('cine_intro'))showIntro()}catch(e){}
 /* ---------- actualización automática ---------- */
-const APP_V='202612132005';
+const APP_V='202612132010';
 async function checkUpdate(){
   try{const r=await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'});if(!r.ok)return;const txt=await r.text();const m=txt.match(/const APP_V='(\d+)'/);
     if(m&&m[1]!==APP_V){const k='cine_upd_'+m[1];let tried=false;try{tried=sessionStorage.getItem(k)}catch(e){}if(tried)return;try{sessionStorage.setItem(k,'1')}catch(e){}
