@@ -469,7 +469,7 @@ function liveHtml(){const t=T();if(!liveData||!isOwner())return '';return `👥 
 async function loadLive(){
   if(!isOwner())return;
   try{
-    const s=await getDoc(D('stats','app'));const users=(s.exists()&&s.data().users)||0;let on=null;
+    let users=0;try{users=(await getCountFromServer(C('presence'))).data().count}catch(e){const s=await getDoc(D('stats','app'));users=(s.exists()&&s.data().users)||0}let on=null;
     try{on=(await getCountFromServer(query(C('presence'),where('t','>',Date.now()-ONLINE_MS)))).data().count}catch(e){}
     liveData={users:Math.max(users,1),on};const el=$('#live');if(el)el.innerHTML=liveHtml();
   }catch(e){}
