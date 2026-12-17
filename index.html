@@ -752,12 +752,15 @@ let upKind='p';
 async function upcomingSheet(k){
   upKind=SEC==='series'?'s':'p';const t=T(),kind=upKind;openId=null;openSheet('upcoming');window._up=null;
   $('#panel').innerHTML=`<div class="grab"></div><h3>📅 ${t.upH}</h3>${upSeg()}<p class="mut">${t.loading}</p>`;
-  let list=null;const ck='cine_up_'+kind+'_'+LANG;
+  let list=null;const ck='cine_up2_'+kind+'_'+LANG;
   try{const c=JSON.parse(localStorage.getItem(ck)||'null');if(c&&c.at>Date.now()-12*36e5)list=c.list}catch(e){}
   if(!list&&kind==='s'){
     try{const now=new Date(),to=new Date(Date.now()+100*864e5),today=dayStr(now),seenS=new Set();
       const pages=await Promise.all([1,2].map(pg=>tm('/discover/tv',{'first_air_date.gte':today,'first_air_date.lte':dayStr(to),sort_by:'popularity.desc',include_adult:'false',include_null_first_air_dates:'false',page:pg})));
       list=pages.flatMap(d=>d.results||[]).filter(r=>!seenS.has(r.id)&&seenS.add(r.id)&&r.first_air_date&&r.first_air_date>=today&&(r.popularity||0)>3).map(r=>({...toItem({...r,media_type:'tv'}),rd:r.first_air_date})).sort((a,b)=>a.rd.localeCompare(b.rd)).slice(0,30);
+      await Promise.all(list.map(async x=>{try{const [d,w]=await Promise.all([tm('/tv/'+x.tmdb),tm('/tv/'+x.tmdb+'/watch/providers').catch(()=>null)]);
+        const es=w&&w.results&&w.results.ES;const pv=es?[...(es.flatrate||[]),...(es.ads||[]),...(es.free||[])].map(y=>y.provider_name):[];
+        x.net=[...new Set([...pv,...(d.networks||[]).map(n=>n.name)])].slice(0,2);if(x.net.length)x.prov=x.net}catch(e){x.net=[]}}));
       try{localStorage.setItem(ck,JSON.stringify({at:Date.now(),list}))}catch(e){}
     }catch(e){console.error(e);list=null}
   }
@@ -783,14 +786,14 @@ function paintUpcoming(){
   ${list.length?list.map((x,i)=>{let mo='',dd=x.rd;try{const dt=new Date(x.rd+'T12:00:00');mo=dt.toLocaleDateString(LOC[LANG]||'es-ES',{month:'long'});dd=dt.toLocaleDateString(LOC[LANG]||'es-ES',{weekday:'short',day:'numeric',month:'short'})}catch(e){}
     const head=mo!==lastM?`<div class="sec" style="text-transform:capitalize">${esc(mo)}</div>`:'';lastM=mo;
     const inG=!!titles[x.id],iW=inG&&!!wants[`${x.id}_${me}`];
-    return head+`<div class="list"><div class="upit">${mini(x)}<span class="tx"><b>${esc(x.title)}</b><span class="mut">📅 ${esc(dd)}${x.g.length?' · '+esc(x.g.slice(0,2).map(gn).join(', ')):''}</span></span><button class="${iW?'ghost':'btn'}" data-upadd="${i}" style="flex:none;min-height:38px;padding:0 12px;font-size:14px">${iW?'✓':'＋'}</button></div></div>`}).join(''):`<p class="mut">${t.upNone}</p>`}
+    return head+`<div class="list"><div class="upit">${mini(x)}<span class="tx"><b>${esc(x.title)}</b><span class="mut">📅 ${esc(dd)}${x.net&&x.net.length?' · <b style="display:inline;color:var(--ink)">📺 '+esc(x.net.join(', '))+'</b>':''}${x.g.length?' · '+esc(x.g.slice(0,2).map(gn).join(', ')):''}</span></span><button class="${iW?'ghost':'btn'}" data-upadd="${i}" style="flex:none;min-height:38px;padding:0 12px;font-size:14px">${iW?'✓':'＋'}</button></div></div>`}).join(''):`<p class="mut">${t.upNone}</p>`}
   <button class="ghost" data-close style="width:100%;margin-top:14px">${t.close}</button>`;
 }
 async function addUpcoming(i){
   const x=(window._up||[])[i],t=T();if(!x||!cur)return;const wid=`${x.id}_${me}`;
   try{
     if(wants[wid]){await deleteDoc(D('groups',cur,'wants',wid));toast(t.upRemoved);return}
-    if(!titles[x.id]){const {rd,...clean}=x;await setDoc(D('groups',cur,'titles',x.id),{...clean,prov:[],by:me,at:Date.now()})}
+    if(!titles[x.id]){const {rd,net,...clean}=x;await setDoc(D('groups',cur,'titles',x.id),{...clean,prov:[],by:me,at:Date.now()})}
     await setDoc(D('groups',cur,'wants',wid),{id:wid,t:x.id,u:me,at:Date.now()});toast(t.upAdded);
   }catch(e){console.error(e);toast(t.errSave)}
 }
@@ -1053,7 +1056,7 @@ document.addEventListener('touchstart',e=>{if(e.target.closest('#intro.on'))intr
 document.addEventListener('touchend',e=>{if(introX==null)return;const dx=e.changedTouches[0].clientX-introX;introX=null;if(Math.abs(dx)<50)return;introI=Math.max(0,Math.min(T().intro.length-1,introI+(dx<0?1:-1)));paintIntro()},{passive:true});
 try{if(!localStorage.getItem('cine_intro'))showIntro()}catch(e){}
 /* ---------- actualización automática ---------- */
-const APP_V='202612172140';
+const APP_V='202612172145';
 async function checkUpdate(auto){
   try{const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),6000);
     const r=await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store',signal:ctl.signal});clearTimeout(to);if(!r.ok)return;const txt=await r.text();const m=txt.match(/const APP_V='(\d+)'/);
