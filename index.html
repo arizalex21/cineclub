@@ -64,7 +64,7 @@ a{color:var(--red)}
 .fc{flex:none;min-height:38px;border-radius:99px;padding:0 14px;border:1.5px solid var(--line);background:var(--card);font-size:14px;font-weight:500}
 .lpick{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
 .secsw{display:flex;gap:6px;margin:14px 0 10px}
-.secsw button{flex:1;min-height:48px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);font-family:Anton,Impact,sans-serif;font-size:20px;letter-spacing:.01em;color:var(--mut)}
+.secsw button{flex:1;min-height:48px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);font-family:Anton,Impact,sans-serif;font-size:19px;padding:0 4px;letter-spacing:.01em;color:var(--mut)}
 .secsw button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .gpick{display:flex;flex-wrap:wrap;gap:6px}
 .lbl{font-weight:700;font-size:14px}
@@ -233,7 +233,7 @@ es:{intro:[{i:'🎬',h:'Vuestro cine, en grupo',p:'Crea un grupo con tus amigos,
  yourGroups:'Tus grupos',whatName:'¿Cómo te llamas?',namePh:'Tu nombre o apodo',createGroup:'Crear un grupo',groupPh:'Ej: Los del sofá',create:'Crear',joinCode:'Unirme con código',codePh:'Código de 6 letras',enter:'Entrar',yourProfile:'Tu perfil',edit:'Editar ›',language:'Idioma',
  nameFirst:'Pon tu nombre primero',errCreate:'No se pudo crear el grupo',searching:'Buscando…',noCode:'No hay ningún grupo con ese código.',errJoin:'No se pudo entrar. Prueba otra vez.',
  loading:'Cargando…',loadingGroup:'Cargando el grupo…',slow:'Está tardando más de lo normal. Revisa la conexión.',notMemberLong:'No perteneces a este grupo. Pide el código y únete desde el inicio.',goHome:'Ir al inicio',connErr:'Problema de conexión',noGroup:'Este grupo ya no existe.',notMember:'No perteneces a este grupo.',
- all:'Todo',films:'Pelis',series:'Series',allPlat:'Todas las plataformas',allGen:'Todos los géneros',secCine:'Cine y series',secBooks:'Libros',you:' (tú)',
+ all:'Todo',films:'Pelis',series:'Series',allPlat:'Todas las plataformas',allGen:'Todos los géneros',secCine:'Cine y series',secFilms:'🎬 Cine',secSeries:'📺 Series',secBooks:'📚 Libros',addFilmB:'Añadir peli',addSeriesB:'Añadir serie',upBtnS:'Próximos estrenos de series',you:' (tú)',
  tRanking:'Ranking',tPerson:'Por persona',tVote:'Votar',tPend:'Pendientes',noFilter:'Nada con estos filtros.',clearF:'Quitar filtros',
  noRankH:'Aún no hay ranking',noRankP:'Añadid un título y puntuadlo. En cuanto alguien vote, aparece aquí.',votes:n=>n===1?'1 voto':n+' votos',rankOf:g=>'Ranking de '+g.toLowerCase(),top10:'Top 10 general',only10:'Ver solo el top 10',fullRank:n=>`Ver el ranking completo (${n})`,see:n=>`Ver ${n} ›`,
  noTitlesH:'Aún no hay títulos',noTitlesP:'Pulsa «Añadir» y busca un título.',toRate:'Te faltan por puntuar',rated:'Ya puntuadas por ti',add:'＋ Añadir',
@@ -254,7 +254,7 @@ en:{intro:[{i:'🎬',h:'Your cinema, together',p:'Create a group with friends, y
  yourGroups:'Your groups',whatName:'What’s your name?',namePh:'Your name or nickname',createGroup:'Create a group',groupPh:'E.g. Sofa gang',create:'Create',joinCode:'Join with a code',codePh:'6-letter code',enter:'Join',yourProfile:'Your profile',edit:'Edit ›',language:'Language',
  nameFirst:'Enter your name first',errCreate:'Couldn’t create the group',searching:'Searching…',noCode:'No group has that code.',errJoin:'Couldn’t join. Try again.',
  loading:'Loading…',loadingGroup:'Loading the group…',slow:'This is taking longer than usual. Check your connection.',notMemberLong:'You’re not in this group. Ask for the code and join from the home screen.',goHome:'Go to home',connErr:'Connection problem',noGroup:'This group no longer exists.',notMember:'You’re not in this group.',
- all:'All',films:'Films',series:'Series',allPlat:'All platforms',allGen:'All genres',secCine:'Film & TV',secBooks:'Books',you:' (you)',
+ all:'All',films:'Films',series:'Series',allPlat:'All platforms',allGen:'All genres',secCine:'Film & TV',secFilms:'🎬 Films',secSeries:'📺 Series',secBooks:'📚 Books',addFilmB:'Add a film',addSeriesB:'Add a series',upBtnS:'Upcoming series',you:' (you)',
  tRanking:'Ranking',tPerson:'By person',tVote:'Rate',tPend:'Wishlist',noFilter:'Nothing matches these filters.',clearF:'Clear filters',
  noRankH:'No ranking yet',noRankP:'Add a title and rate it. As soon as someone votes, it shows up here.',votes:n=>n===1?'1 vote':n+' votes',rankOf:g=>g+' ranking',top10:'Overall top 10',only10:'Show only the top 10',fullRank:n=>`See the full ranking (${n})`,see:n=>`See ${n} ›`,
  noTitlesH:'No titles yet',noTitlesP:'Tap “Add” and search for a title.',toRate:'Not rated by you yet',rated:'Rated by you',add:'＋ Add',
@@ -275,7 +275,7 @@ eu:{intro:[{i:'🎬',h:'Zuen zinema, taldean',p:'Sortu talde bat lagunekin, biko
  yourGroups:'Zure taldeak',whatName:'Nola duzu izena?',namePh:'Zure izena edo ezizena',createGroup:'Sortu talde bat',groupPh:'Adib.: Sofakoak',create:'Sortu',joinCode:'Batu kode batekin',codePh:'6 letrako kodea',enter:'Sartu',yourProfile:'Zure profila',edit:'Editatu ›',language:'Hizkuntza',
  nameFirst:'Idatzi zure izena lehenik',errCreate:'Ezin izan da taldea sortu',searching:'Bilatzen…',noCode:'Ez dago kode hori duen talderik.',errJoin:'Ezin izan da sartu. Saiatu berriro.',
  loading:'Kargatzen…',loadingGroup:'Taldea kargatzen…',slow:'Ohi baino gehiago ari da tardatzen. Egiaztatu konexioa.',notMemberLong:'Ez zaude talde honetan. Eskatu kodea eta batu hasierako pantailatik.',goHome:'Joan hasierara',connErr:'Konexio-arazoa',noGroup:'Talde hau jada ez dago.',notMember:'Ez zaude talde honetan.',
- all:'Denak',films:'Filmak',series:'Telesailak',allPlat:'Plataforma guztiak',allGen:'Genero guztiak',secCine:'Zinema eta telesailak',secBooks:'Liburuak',you:' (zu)',
+ all:'Denak',films:'Filmak',series:'Telesailak',allPlat:'Plataforma guztiak',allGen:'Genero guztiak',secCine:'Zinema eta telesailak',secFilms:'🎬 Zinema',secSeries:'📺 Telesailak',secBooks:'📚 Liburuak',addFilmB:'Gehitu filma',addSeriesB:'Gehitu telesaila',upBtnS:'Telesail berriak laster',you:' (zu)',
  tRanking:'Sailkapena',tPerson:'Pertsonaka',tVote:'Bozkatu',tPend:'Zerrenda',noFilter:'Ezer ez iragazki hauekin.',clearF:'Kendu iragazkiak',
  noRankH:'Oraindik ez dago sailkapenik',noRankP:'Gehitu izenburu bat eta puntuatu. Norbaitek bozkatu bezain laster, hemen agertuko da.',votes:n=>n+' boto',rankOf:g=>g+': sailkapena',top10:'Top 10 orokorra',only10:'Ikusi top 10a bakarrik',fullRank:n=>`Ikusi sailkapen osoa (${n})`,see:n=>`Ikusi ${n} ›`,
  noTitlesH:'Oraindik ez dago izenbururik',noTitlesP:'Sakatu «Gehitu» eta bilatu izenburu bat.',toRate:'Puntuatu gabe dituzunak',rated:'Zuk puntuatuak',add:'＋ Gehitu',
@@ -322,9 +322,9 @@ let F={k:'',g:'',p:''},GM={movie:{},tv:{}},live={};
 try{myName=localStorage.getItem('cine_name')||'';F=Object.assign(F,JSON.parse(localStorage.getItem('cine_f')||'{}'))}catch(e){}
 const saveName=n=>{myName=n;try{localStorage.setItem('cine_name',n)}catch(e){}};
 const saveF=()=>{try{localStorage.setItem('cine_f',JSON.stringify(F))}catch(e){}};
-let SEC='cine';try{SEC=localStorage.getItem('cine_sec')==='libros'?'libros':'cine'}catch(e){}
-const inSec=t=>SEC==='libros'?t.kind==='b':t.kind!=='b';
-const W=()=>SEC==='libros'?T().wb:T().wc;
+let SEC='cine';try{const s=localStorage.getItem('cine_sec');SEC=['cine','series','libros'].includes(s)?s:'cine'}catch(e){}
+const inSec=t=>SEC==='libros'?t.kind==='b':SEC==='series'?t.kind==='s':t.kind!=='b'&&t.kind!=='s';
+const W=()=>SEC==='libros'?T().wb:{...T().wc,add:SEC==='series'?T().addSeriesB:T().addFilmB};
 
 /* ---------- avatar y perfil ---------- */
 let myAv={p:'',e:'',c:''},draftAv=null;
@@ -457,7 +457,7 @@ function stats(){
   for(const id in out){const vs=out[id].vs;out[id].avg=vs.length?vs.reduce((a,v)=>a+v.s,0)/vs.length:0}
   return out;
 }
-const pass=x=>(SEC==='libros'||!F.k||x.m.kind===F.k)&&(!F.g||(x.m.g||[]).includes(F.g))&&(SEC==='libros'||!F.p||(x.m.prov||[]).includes(F.p));
+const pass=x=>(!F.g||(x.m.g||[]).includes(F.g))&&(SEC==='libros'||!F.p||(x.m.prov||[]).includes(F.p));
 function affinity(u){
   if(u===me)return 1;
   const mine={};Object.values(votes).forEach(v=>{if(v.u===me)mine[v.t]=v.s});
@@ -582,7 +582,7 @@ function filterBar(all){
   const gs=[...new Set(all.flatMap(x=>x.m.g||[]))].sort((a,b)=>gn(a).localeCompare(gn(b)));
   const ps=[...new Set(all.flatMap(x=>x.m.prov||[]))].sort();
   if(F.g&&!gs.includes(F.g))F.g='';if(F.p&&!ps.includes(F.p))F.p='';
-  return `<div class="filters">${SEC==='libros'?'':`<div class="frow"><div class="seg">${[['',t.all],['p',t.films],['s',t.series]].map(([k,n])=>`<button data-fk="${k}" aria-pressed="${F.k===k}">${n}</button>`).join('')}</div>
+  return `<div class="filters">${SEC==='libros'||!ps.length?'':`<div class="frow">
   ${ps.length?`<select id="fp" aria-label="${esc(t.allPlat)}"><option value="">${t.allPlat}</option>${ps.map(p=>`<option value="${esc(p)}" ${F.p===p?'selected':''}>${esc(p)}</option>`).join('')}</select>`:''}</div>`}
   ${gs.length?`<div class="chips"><button class="fc" data-fg="" aria-pressed="${!F.g}">${t.allGen}</button>${gs.map(g=>`<button class="fc" data-fg="${esc(g)}" aria-pressed="${F.g===g}">${esc(gn(g))}</button>`).join('')}</div>`:''}</div>`;
 }
@@ -602,7 +602,7 @@ function renderGroup(){
   const pendAll=all.filter(x=>!mine.has(x.m.id));
   if(!members[selU])selU=me;
   const cnt={};Object.values(votes).forEach(v=>{if(st[v.t])cnt[v.u]=(cnt[v.u]||0)+1});
-  const secsw=`<div class="secsw"><button data-sec="cine" aria-pressed="${SEC==='cine'}">${t.secCine}</button><button data-sec="libros" aria-pressed="${SEC==='libros'}">${t.secBooks}</button></div>`;
+  const secsw=`<div class="secsw"><button data-sec="cine" aria-pressed="${SEC==='cine'}">${t.secFilms}</button><button data-sec="series" aria-pressed="${SEC==='series'}">${t.secSeries}</button><button data-sec="libros" aria-pressed="${SEC==='libros'}">${t.secBooks}</button></div>`;
   const nOn=Object.keys(members).filter(isOnline).length;
   const who=`<div class="who">${nOn?`<span class="onl"><span class="dot"></span>${esc(t.onlineN(nOn))}</span>`:''}${Object.values(members).sort((a,b)=>(isOnline(b.id)-isOnline(a.id))||a.at-b.at).map(m=>`<button class="chip${isOnline(m.id)?' on':''}" data-u="${esc(m.id)}" aria-pressed="${tab==='personas'&&selU===m.id}">${avatar(m.id)}${esc(m.name)}${m.id===me?t.you:''} · ${cnt[m.id]||0}</button>`).join('')}</div>`;
   const tabs=`<div class="tabs" role="tablist"><button role="tab" data-tab="pend" aria-selected="${tab==='pend'}">${t.tPend}${myWant.size?` · ${myWant.size}`:''}</button><button role="tab" data-tab="ranking" aria-selected="${tab==='ranking'}">${t.tRanking}</button><button role="tab" data-tab="personas" aria-selected="${tab==='personas'}">${t.tPerson}</button><button role="tab" data-tab="lista" aria-selected="${tab==='lista'}">${t.tVote}${pendAll.length?` · ${pendAll.length}`:''}</button></div>`;
@@ -615,7 +615,7 @@ function renderGroup(){
     else{
       const top=ranked.slice(0,3),order=top.length===3?[top[1],top[0],top[2]]:top;
       const podium=`<div class="podium" style="grid-template-columns:repeat(${top.length},minmax(0,1fr))">${order.map(x=>`<button class="pod" data-m="${esc(x.m.id)}">${poster(x.m,'w185',`<span class="ptop"><span class="medal">${ranked.indexOf(x)+1}</span><span class="kind">${kindTxt(x.m)}</span></span>`)}<div class="sc">${fmt(x.avg)}</div><div class="mut">${t.votes(x.vs.length)}</div></button>`).join('')}</div>`;
-      const what=SEC==='libros'?'':F.k==='s'?t.series:F.k==='p'?t.films:'';
+      const what=SEC==='libros'?'':SEC==='series'?t.series:t.films;
       if(F.g){
         body=`<div class="shead"><h3>${esc(t.rankOf(gn(F.g)))}${what?' · '+what:''}</h3><button class="ghost" data-fg="">${t.allGen}</button></div>${podium}<div class="list">${ranked.slice(3).map((x,i)=>row(x,i+4)).join('')}</div>`;
       }else{
@@ -643,14 +643,14 @@ function renderGroup(){
 }
 /* ---------- ¿Qué vemos hoy? ---------- */
 const REEL=`<svg class="reel" viewBox="0 0 48 48" aria-hidden="true"><g class="rw"><circle cx="24" cy="26" r="19" fill="#f2c14e"/><circle cx="24" cy="26" r="15.5" fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="2 3" opacity=".8"/><circle cx="24.0" cy="15.5" r="4.3" fill="#6e0a1c"/><circle cx="34.0" cy="22.8" r="4.3" fill="#6e0a1c"/><circle cx="30.2" cy="34.5" r="4.3" fill="#6e0a1c"/><circle cx="17.8" cy="34.5" r="4.3" fill="#6e0a1c"/><circle cx="14.0" cy="22.8" r="4.3" fill="#6e0a1c"/><circle cx="24" cy="26" r="4" fill="#fff"/><circle cx="24" cy="26" r="1.8" fill="#6e0a1c"/></g><path d="M24 9.5 l-4.5-7.5 h9z" fill="#fff" stroke="#6e0a1c" stroke-width="1.4" stroke-linejoin="round"/><path d="M41 6 l1.2 3 3 1.2 -3 1.2 -1.2 3 -1.2-3 -3-1.2 3-1.2z" fill="#fff"/><path d="M6 37 l.9 2.2 2.2.9 -2.2.9 -.9 2.2 -.9-2.2 -2.2-.9 2.2-.9z" fill="#fff" opacity=".9"/></svg>`;
-const pickBtn=()=>`<button class="pickbtn" data-pick>${REEL}<span>${SEC==='libros'?T().pickB:T().pickC}</span></button>${SEC==='libros'?'':`<button class="cinebtn" data-cines="">🎟️ ${T().goCinema}</button><button class="cinebtn" data-upcoming style="border-color:#c8102e;background:#c8102e18">📅 ${T().upBtn}</button>`}`;
+const pickBtn=()=>`<button class="pickbtn" data-pick>${REEL}<span>${SEC==='libros'?T().pickB:T().pickC}</span></button>${SEC==='cine'?`<button class="cinebtn" data-cines="">🎟️ ${T().goCinema}</button>`:''}${SEC==='libros'?'':`<button class="cinebtn" data-upcoming style="border-color:#c8102e;background:#c8102e18">📅 ${SEC==='series'?T().upBtnS:T().upBtn}</button>`}`;
 let PK={src:'grp',k:'',p:''},pkRes=null,pkBusy=false;
 function pickCands(){
   const st=stats(),mine=new Set(Object.values(votes).filter(v=>v.u===me).map(v=>v.t));
   const wantBy={};Object.values(wants).forEach(w=>{if(!votes[`${w.t}_${w.u}`])(wantBy[w.t]=wantBy[w.t]||[]).push(w.u)});
   return Object.values(st).filter(x=>{
     if(PK.src==='grp'?!wantBy[x.m.id]:mine.has(x.m.id))return false;
-    if(SEC!=='libros'&&PK.k&&x.m.kind!==PK.k)return false;
+
     if(SEC!=='libros'&&PK.p&&!(x.m.prov||[]).includes(PK.p))return false;return true}).map(x=>({...x,wb:wantBy[x.m.id]||[]}));
 }
 function pickSheet(){
@@ -658,7 +658,7 @@ function pickSheet(){
   const st=stats(),ps=[...new Set(Object.values(st).flatMap(x=>x.m.prov||[]))].sort();if(PK.p&&!ps.includes(PK.p))PK.p='';
   $('#panel').innerHTML=`<div class="grab"></div><h3 class="pickh">${REEL}${SEC==='libros'?t.pickB:t.pickC}</h3>
   <div class="seg" style="margin:8px 0;width:max-content;max-width:100%"><button data-pks="grp" aria-pressed="${PK.src==='grp'}">${t.srcGroup}</button><button data-pks="me" aria-pressed="${PK.src==='me'}">${t.srcMe}</button></div>
-  ${SEC==='libros'?'':`<div class="frow"><div class="seg">${[['',t.all],['p',t.films],['s',t.series]].map(([k,n])=>`<button data-pkk="${k}" aria-pressed="${PK.k===k}">${n}</button>`).join('')}</div>${ps.length?`<select id="pkp" aria-label="${esc(t.allPlat)}"><option value="">${t.allPlat}</option>${ps.map(x=>`<option value="${esc(x)}" ${PK.p===x?'selected':''}>${esc(x)}</option>`).join('')}</select>`:''}</div>`}
+  ${SEC==='libros'||!ps.length?'':`<div class="frow">${ps.length?`<select id="pkp" aria-label="${esc(t.allPlat)}"><option value="">${t.allPlat}</option>${ps.map(x=>`<option value="${esc(x)}" ${PK.p===x?'selected':''}>${esc(x)}</option>`).join('')}</select>`:''}</div>`}
   <div class="slot" id="slot"></div>
   <div style="display:grid;gap:8px;margin-top:10px"><button class="btn pkspin" data-pkspin id="pkspin">${REEL}<span>${t.spinBtn}</span></button><button class="ghost" data-close>${t.close}</button></div>`;
   paintSlot();
@@ -750,7 +750,7 @@ function relBadge(m){
 }
 let upKind='p';
 async function upcomingSheet(k){
-  if(k)upKind=k;const t=T(),kind=upKind;openId=null;openSheet('upcoming');window._up=null;
+  upKind=SEC==='series'?'s':'p';const t=T(),kind=upKind;openId=null;openSheet('upcoming');window._up=null;
   $('#panel').innerHTML=`<div class="grab"></div><h3>📅 ${t.upH}</h3>${upSeg()}<p class="mut">${t.loading}</p>`;
   let list=null;const ck='cine_up_'+kind+'_'+LANG;
   try{const c=JSON.parse(localStorage.getItem(ck)||'null');if(c&&c.at>Date.now()-12*36e5)list=c.list}catch(e){}
@@ -775,7 +775,7 @@ async function upcomingSheet(k){
   if(!list){$('#panel').innerHTML=`<div class="grab"></div><h3>📅 ${t.upH}</h3>${upSeg()}<p class="mut">${t.upErr}</p><button class="ghost" data-close style="width:100%">${t.close}</button>`;return}
   window._up=list;paintUpcoming();
 }
-const upSeg=()=>`<div class="seg" style="margin:8px 0"><button type="button" data-upk="p" aria-pressed="${upKind==='p'}">🎬 ${T().kFilms||'Pelis'}</button><button type="button" data-upk="s" aria-pressed="${upKind==='s'}">📺 ${T().kSeriesP||'Series'}</button></div>`;
+const upSeg=()=>'';const upSeg0=()=>`<div class="seg" style="margin:8px 0"><button type="button" data-upk="p" aria-pressed="${upKind==='p'}">🎬 ${T().kFilms||'Pelis'}</button><button type="button" data-upk="s" aria-pressed="${upKind==='s'}">📺 ${T().kSeriesP||'Series'}</button></div>`;
 function paintUpcoming(){
   const t=T(),list=window._up||[];if(sheetKind!=='upcoming')return;
   let lastM='';
@@ -878,7 +878,7 @@ async function search(q){
     return;
   }
   try{
-    const d=q.trim()?await tm('/search/multi',{query:q.trim(),include_adult:'false'}):await tm('/trending/all/week');
+    const mt=SEC==='series'?'tv':'movie';const d0=q.trim()?await tm('/search/'+mt,{query:q.trim(),include_adult:'false'}):await tm('/trending/'+mt+'/week');const d={...d0,results:(d0.results||[]).map(r=>({...r,media_type:mt}))};
     if(seq!==qSeq||!$('#sug'))return;
     found=d.results.filter(r=>r.media_type==='movie'||r.media_type==='tv').slice(0,10).map(toItem);
     $('#sh').textContent=q.trim()?t.results:t.trending;
@@ -897,7 +897,7 @@ function manualSheet(){
   <form id="fMan" style="display:grid;gap:10px;margin-top:10px" autocomplete="off">
     <input id="xt" placeholder="${esc(t.title)}" maxlength="80" required value="${esc(($('#mt')||{}).value||'')}">
     ${SEC==='libros'?`<input id="xa" placeholder="${esc(t.authorOpt)}" maxlength="60">`:''}
-    <div class="frow">${SEC==='libros'?'':`<div class="seg" id="xk"><button type="button" data-xk="p" aria-pressed="true">${t.kFilm}</button><button type="button" data-xk="s" aria-pressed="false">${t.kSeries}</button></div>`}<input id="xy" placeholder="${esc(t.year)}" inputmode="numeric" maxlength="4" style="width:100px;flex:none"></div>
+    <div class="frow"><input id="xy" placeholder="${esc(t.year)}" inputmode="numeric" maxlength="4" style="width:100px;flex:none"></div>
     <button class="btn">${t.addBtn}</button><button type="button" class="ghost" data-close>${t.cancel}</button>
   </form>`;
 }
@@ -1016,7 +1016,7 @@ document.addEventListener('submit',async e=>{
   if(f.id==='fAdd'){$('#mt').blur();clearTimeout(qTimer);search($('#mt').value)}
   if(f.id==='fMan'){
     const title=$('#xt').value.trim();if(!title)return;
-    const kind=SEC==='libros'?'b':$('[data-xk="s"]').getAttribute('aria-pressed')==='true'?'s':'p';
+    const kind=SEC==='libros'?'b':SEC==='series'?'s':'p';
     const id='x'+rid();
     try{await setDoc(D('groups',cur,'titles',id),{id,tmdb:0,kind,title,year:$('#xy').value.replace(/\D/g,''),poster:'',g:[],ov:'',prov:[],author:(($('#xa')||{}).value||'').trim(),by:me,at:Date.now()});tab='lista';openId=id;openSheet('movie');renderMovie();renderGroup()}catch(err){toast(T().errAdd)}
   }
@@ -1053,7 +1053,7 @@ document.addEventListener('touchstart',e=>{if(e.target.closest('#intro.on'))intr
 document.addEventListener('touchend',e=>{if(introX==null)return;const dx=e.changedTouches[0].clientX-introX;introX=null;if(Math.abs(dx)<50)return;introI=Math.max(0,Math.min(T().intro.length-1,introI+(dx<0?1:-1)));paintIntro()},{passive:true});
 try{if(!localStorage.getItem('cine_intro'))showIntro()}catch(e){}
 /* ---------- actualización automática ---------- */
-const APP_V='202612172125';
+const APP_V='202612172140';
 async function checkUpdate(auto){
   try{const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),6000);
     const r=await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store',signal:ctl.signal});clearTimeout(to);if(!r.ok)return;const txt=await r.text();const m=txt.match(/const APP_V='(\d+)'/);
