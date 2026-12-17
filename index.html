@@ -172,6 +172,7 @@ footer{max-width:720px;margin:40px auto 0;padding:0 16px;font-size:12px;color:va
 .sug .mini{width:36px;font-size:13px}
 .provs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
 a.prov{padding:6px 14px;color:inherit;text-decoration:none}
+.badges{display:flex;flex-wrap:wrap;gap:5px;margin:3px 0}.badges:empty{display:none}.badges .rel{margin:0}.rel.rate{background:#fff3c4;color:#5a4300;border:1px solid #e8c95a}.rel.rate small{font-size:10px;opacity:.75}
 .rel{display:table;margin:3px 0;padding:2px 9px;border-radius:99px;font-size:13px;font-weight:700}.rel.now{background:#f2a900;color:#3a0410}.rel.soon{background:#c8102e22;color:inherit;border:1px solid #c8102e66}
 .cinebtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;margin:6px 0;border-radius:14px;border:2px solid #f2a900;background:#f2a90022;color:inherit;font-weight:700;font-size:17px;text-decoration:none}
 .prov{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:1.5px solid var(--line);border-radius:99px;padding:4px 12px 4px 4px;font-size:14px;font-weight:500}
@@ -685,7 +686,7 @@ function pendView(st,mine){
   const by={};ws.forEach(w=>{const v=votes[`${w.t}_${w.u}`];if(!v)(by[w.t]=by[w.t]||[]).push(w.u)});
   const grp=Object.entries(by).map(([id,us])=>({x:st[id],us})).sort((a,b)=>b.us.length-a.us.length||b.x.m.at-a.x.m.at);
   const item=(x,us)=>{const meta=[kindTxt(x.m),x.m.author,x.m.year,(x.m.prov||[])[0]].filter(Boolean).map(esc).join(' · ');
-    return `<button class="it" data-m="${esc(x.m.id)}">${mini(x.m)}<span class="tx"><b>${esc(x.m.title)}</b>${relBadge(x.m)}<span class="mut">${meta}${us?`<br>${W().wantWho}: ${us.map(u=>esc(nameOf(u))).join(', ')}`:''}${x.vs.length?`<br>${t.groupAvg(fmt(x.avg))}`:''}</span></span>${us?`<span class="big">${us.length}</span>`:''}</button>`};
+    return `<button class="it" data-m="${esc(x.m.id)}">${mini(x.m)}<span class="tx"><b>${esc(x.m.title)}</b><span class="badges">${relBadge(x.m)}${rateBadge(x.m)}</span><span class="mut">${meta}${us?`<br>${W().wantWho}: ${us.map(u=>esc(nameOf(u))).join(', ')}`:''}${x.vs.length?`<br>${t.groupAvg(fmt(x.avg))}`:''}</span></span>${us?`<span class="big">${us.length}</span>`:''}</button>`};
   if(!ws.length)return `<div class="empty"><h3 style="font-size:26px;color:var(--ink)">${t.nothingPendH}</h3><p>${t.nothingPendP(W().want)}</p></div>`;
   return `${mineL.length?`<div class="shead"><h3>${t.yourPend}</h3><span class="mut">${mineL.length}</span></div><div class="list">${mineL.map(x=>item(x)).join('')}</div>`:`<p class="mut">${t.noPendYou(W().want)}</p>`}
   ${grp.length?`<div class="shead"><h3>${W().grp}</h3></div><div class="list">${grp.map(o=>item(o.x,o.us)).join('')}</div>`:''}`;
@@ -749,15 +750,25 @@ function relBadge(m){
   return '';
 }
 let upKind='p';
+const RATE={};let rateQ=new Set(),rateT=null;
+const rkey=m=>(m.kind==='s'?'tv':'movie')+'/'+m.tmdb;
+function rateGet(k){if(RATE[k]!==undefined)return RATE[k];try{const c=JSON.parse(localStorage.getItem('cine_rate_'+k)||'null');if(c&&c.at>Date.now()-5*864e5){RATE[k]=c.r;return c.r}}catch(e){}return undefined}
+async function rateFetch(k){try{const d=await tm('/'+k,{},'es-ES');RATE[k]=(d.vote_count||0)>=15?{v:d.vote_average,n:d.vote_count}:null}catch(e){RATE[k]=null}try{localStorage.setItem('cine_rate_'+k,JSON.stringify({at:Date.now(),r:RATE[k]}))}catch(e){}}
+function rateBadge(m){
+  if(!m||m.kind==='b'||!m.tmdb)return '';const k=rkey(m),r=rateGet(k);
+  if(r===undefined){rateQ.add(k);clearTimeout(rateT);rateT=setTimeout(async()=>{const ks=[...rateQ];rateQ=new Set();await Promise.all(ks.map(rateFetch));if(cur)renderGroup()},350);return ''}
+  return r?`<span class="rel rate">⭐ ${fmt(r.v)} <small>TMDB</small></span>`:'';
+}
+
 async function upcomingSheet(k){
   upKind=SEC==='series'?'s':'p';const t=T(),kind=upKind;openId=null;openSheet('upcoming');window._up=null;
   $('#panel').innerHTML=`<div class="grab"></div><h3>📅 ${t.upH}</h3>${upSeg()}<p class="mut">${t.loading}</p>`;
-  let list=null;const ck='cine_up2_'+kind+'_'+LANG;
+  let list=null;const ck='cine_up3_'+kind+'_'+LANG;
   try{const c=JSON.parse(localStorage.getItem(ck)||'null');if(c&&c.at>Date.now()-12*36e5)list=c.list}catch(e){}
   if(!list&&kind==='s'){
     try{const now=new Date(),to=new Date(Date.now()+100*864e5),today=dayStr(now),seenS=new Set();
       const pages=await Promise.all([1,2].map(pg=>tm('/discover/tv',{'first_air_date.gte':today,'first_air_date.lte':dayStr(to),sort_by:'popularity.desc',include_adult:'false',include_null_first_air_dates:'false',page:pg})));
-      list=pages.flatMap(d=>d.results||[]).filter(r=>!seenS.has(r.id)&&seenS.add(r.id)&&r.first_air_date&&r.first_air_date>=today&&(r.popularity||0)>3).map(r=>({...toItem({...r,media_type:'tv'}),rd:r.first_air_date})).sort((a,b)=>a.rd.localeCompare(b.rd)).slice(0,30);
+      list=pages.flatMap(d=>d.results||[]).filter(r=>!seenS.has(r.id)&&seenS.add(r.id)&&r.first_air_date&&r.first_air_date>=today&&(r.popularity||0)>3).map(r=>({...toItem({...r,media_type:'tv'}),rd:r.first_air_date,va:r.vote_average||0,vc:r.vote_count||0})).sort((a,b)=>a.rd.localeCompare(b.rd)).slice(0,30);
       await Promise.all(list.map(async x=>{try{const [d,w]=await Promise.all([tm('/tv/'+x.tmdb),tm('/tv/'+x.tmdb+'/watch/providers').catch(()=>null)]);
         const es=w&&w.results&&w.results.ES;const pv=es?[...(es.flatrate||[]),...(es.ads||[]),...(es.free||[])].map(y=>y.provider_name):[];
         x.net=[...new Set([...pv,...(d.networks||[]).map(n=>n.name)])].slice(0,2);if(x.net.length)x.prov=x.net}catch(e){x.net=[]}}));
@@ -767,7 +778,7 @@ async function upcomingSheet(k){
   if(!list&&kind==='p'){
     try{const now=new Date(),to=new Date(Date.now()+100*864e5);
       const pages=await Promise.all([1,2].map(pg=>tm('/discover/movie',{region:'ES',with_release_type:'2|3','release_date.gte':dayStr(now),'release_date.lte':dayStr(to),sort_by:'popularity.desc',include_adult:'false',page:pg})));
-      const seenU=new Set();const rs=pages.flatMap(d=>d.results||[]).filter(r=>!seenU.has(r.id)&&seenU.add(r.id)).map(r=>toItem({...r,media_type:'movie'}));
+      const seenU=new Set();const rs=pages.flatMap(d=>d.results||[]).filter(r=>!seenU.has(r.id)&&seenU.add(r.id)).map(r=>({...toItem({...r,media_type:'movie'}),va:r.vote_average||0,vc:r.vote_count||0}));
       await Promise.all(rs.map(x=>relGet(x.tmdb)===undefined?relFetch(x.tmdb):null));
       const today=dayStr(new Date());
       list=rs.map(x=>({...x,rd:relGet(x.tmdb)||''})).filter(x=>x.rd&&x.rd>=today).sort((a,b)=>a.rd.localeCompare(b.rd)).slice(0,30);
@@ -786,14 +797,14 @@ function paintUpcoming(){
   ${list.length?list.map((x,i)=>{let mo='',dd=x.rd;try{const dt=new Date(x.rd+'T12:00:00');mo=dt.toLocaleDateString(LOC[LANG]||'es-ES',{month:'long'});dd=dt.toLocaleDateString(LOC[LANG]||'es-ES',{weekday:'short',day:'numeric',month:'short'})}catch(e){}
     const head=mo!==lastM?`<div class="sec" style="text-transform:capitalize">${esc(mo)}</div>`:'';lastM=mo;
     const inG=!!titles[x.id],iW=inG&&!!wants[`${x.id}_${me}`];
-    return head+`<div class="list"><div class="upit">${mini(x)}<span class="tx"><b>${esc(x.title)}</b><span class="mut">📅 ${esc(dd)}${x.net&&x.net.length?' · <b style="display:inline;color:var(--ink)">📺 '+esc(x.net.join(', '))+'</b>':''}${x.g.length?' · '+esc(x.g.slice(0,2).map(gn).join(', ')):''}</span></span><button class="${iW?'ghost':'btn'}" data-upadd="${i}" style="flex:none;min-height:38px;padding:0 12px;font-size:14px">${iW?'✓':'＋'}</button></div></div>`}).join(''):`<p class="mut">${t.upNone}</p>`}
+    return head+`<div class="list"><div class="upit">${mini(x)}<span class="tx"><b>${esc(x.title)}</b><span class="mut">📅 ${esc(dd)}${x.vc>=15?` · <b style="display:inline;color:var(--ink)">⭐ ${fmt(x.va)}</b>`:''}${x.net&&x.net.length?' · <b style="display:inline;color:var(--ink)">📺 '+esc(x.net.join(', '))+'</b>':''}${x.g.length?' · '+esc(x.g.slice(0,2).map(gn).join(', ')):''}</span></span><button class="${iW?'ghost':'btn'}" data-upadd="${i}" style="flex:none;min-height:38px;padding:0 12px;font-size:14px">${iW?'✓':'＋'}</button></div></div>`}).join(''):`<p class="mut">${t.upNone}</p>`}
   <button class="ghost" data-close style="width:100%;margin-top:14px">${t.close}</button>`;
 }
 async function addUpcoming(i){
   const x=(window._up||[])[i],t=T();if(!x||!cur)return;const wid=`${x.id}_${me}`;
   try{
     if(wants[wid]){await deleteDoc(D('groups',cur,'wants',wid));toast(t.upRemoved);return}
-    if(!titles[x.id]){const {rd,net,...clean}=x;await setDoc(D('groups',cur,'titles',x.id),{...clean,prov:[],by:me,at:Date.now()})}
+    if(!titles[x.id]){const {rd,net,va,vc,...clean}=x;await setDoc(D('groups',cur,'titles',x.id),{...clean,prov:[],by:me,at:Date.now()})}
     await setDoc(D('groups',cur,'wants',wid),{id:wid,t:x.id,u:me,at:Date.now()});toast(t.upAdded);
   }catch(e){console.error(e);toast(t.errSave)}
 }
@@ -1056,7 +1067,7 @@ document.addEventListener('touchstart',e=>{if(e.target.closest('#intro.on'))intr
 document.addEventListener('touchend',e=>{if(introX==null)return;const dx=e.changedTouches[0].clientX-introX;introX=null;if(Math.abs(dx)<50)return;introI=Math.max(0,Math.min(T().intro.length-1,introI+(dx<0?1:-1)));paintIntro()},{passive:true});
 try{if(!localStorage.getItem('cine_intro'))showIntro()}catch(e){}
 /* ---------- actualización automática ---------- */
-const APP_V='202612172145';
+const APP_V='202612172200';
 async function checkUpdate(auto){
   try{const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),6000);
     const r=await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store',signal:ctl.signal});clearTimeout(to);if(!r.ok)return;const txt=await r.text();const m=txt.match(/const APP_V='(\d+)'/);
